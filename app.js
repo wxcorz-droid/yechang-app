@@ -10,7 +10,7 @@ const SETTINGS_KEY = 'yechang_settings_v1';
 const DEFAULT_PROFILE = {
     stageName: '',
     baseSalary: 14000,
-    // 一朵花多少钱（营业额 = 花束数 × 单价）
+    // 一朵花多少钱（基础礼物，按朵计）
     flowerPrice: 20,
     threshold: 30000,
     lowRate: 20,
@@ -21,6 +21,82 @@ const DEFAULT_PROFILE = {
     tier4Rate: 60,
     theme: 'mint',
 };
+
+/* ---------- 礼物类型 ----------
+ * 除小费外，所有礼物都计入业绩（营业额）
+ * unit: 'count' 表示按个数算（数量 × 单价），'money' 表示直接填金额
+ */
+const GIFT_TYPES = [
+    { key: 'flower', name: '花', short: '花', price: 20, unit: 'count', icon: '🌼' },
+    { key: 'bouquet', name: '捧花', short: '捧花', price: 520, unit: 'count', icon: '💐' },
+    { key: 'song', name: '点歌', short: '点歌', price: 1314, unit: 'count', icon: '🎵' },
+    { key: 'goldSong', name: '金牌点歌', short: '金牌', price: 3888, unit: 'count', icon: '🏅' },
+    { key: 'wings', name: '翅膀', short: '翅膀', price: 8888, unit: 'count', icon: '🪽' },
+    { key: 'other', name: '其他', short: '其他', price: 0, unit: 'money', icon: '✨' },
+];
+
+// 按 key 取礼物定义
+function giftOf(key) {
+    for (let i = 0; i < GIFT_TYPES.length; i += 1) {
+        if (GIFT_TYPES[i].key === key) { return GIFT_TYPES[i]; }
+    }
+    return null;
+}
+
+// 一条记录里某个礼物的数量
+function giftCountOf(record, key) {
+    if (!record) { return 0; }
+    // 兼容旧数据：老记录只有 flowerCount
+    if (key === 'flower') {
+        if (record.gifts && record.gifts.flower !== undefined) {
+            return toNumber(record.gifts.flower);
+        }
+        return toNumber(record.flowerCount);
+    }
+    if (record.gifts) { return toNumber(record.gifts[key]); }
+    return 0;
+}
+
+// 一条记录里某个礼物的金额
+function giftMoneyOf(record, key, profile) {
+    const def = giftOf(key);
+    if (!def) { return 0; }
+    if (def.unit === 'money') {
+        // 「其他」直接存金额
+        if (record.gifts && record.gifts.otherMoney !== undefined) {
+            return toNumber(record.gifts.otherMoney);
+        }
+        return 0;
+    }
+    const price = key === 'flower'
+        ? (toNumber(profile && profile.flowerPrice) || 20)
+        : def.price;
+    return giftCountOf(record, key) * price;
+}
+
+// 一条记录的业绩（所有礼物合计，不含小费）
+function revenueOf(record, profile) {
+    if (!record) { return 0; }
+    let sum = 0;
+    for (let i = 0; i < GIFT_TYPES.length; i += 1) {
+        sum += giftMoneyOf(record, GIFT_TYPES[i].key, profile);
+    }
+    // 极端兼容：既没有 gifts 也没有 flowerCount，但有手填 revenue
+    if (!record.gifts && !toNumber(record.flowerCount) && toNumber(record.revenue)) {
+        return toNumber(record.revenue);
+    }
+    return sum;
+}
+
+// 一条记录的总礼物件数（用于展示"收到 X 束花"之类）
+function giftTotalCountOf(record) {
+    let n = 0;
+    for (let i = 0; i < GIFT_TYPES.length; i += 1) {
+        const t = GIFT_TYPES[i];
+        if (t.unit === 'count') { n += giftCountOf(record, t.key); }
+    }
+    return n;
+}
 
 const DEFAULT_ACTIONS = [
     { key: 'offstage', text: '下台走动' },
@@ -139,15 +215,19 @@ function monthSummary(records, month, profile, settings) {
     let cumulative = 0;
     let tips = 0;
     let flowers = 0;
+    // 各礼物分类汇总
+    const giftTotals = {};
+    GIFT_TYPES.forEach(function (g) { giftTotals[g.key] = { count: 0, money: 0 }; });
 
     list.forEach(function (item) {
-        // 营业额优先用「花束数 × 单价」重算，保证改单价后历史数据也一致；
-        // 若该条没有花束数但有手工填的 revenue，则退回用它
-        const count = toNumber(item.flowerCount);
-        const revenue = count > 0 ? count * price : toNumber(item.revenue);
-        cumulative += revenue;
+        // 业绩 = 所有礼物金额之和（不含小费）
+        cumulative += revenueOf(item, profile);
         tips += toNumber(item.tipAmount);
-        flowers += count;
+        flowers += giftCountOf(item, 'flower');
+        GIFT_TYPES.forEach(function (g) {
+            giftTotals[g.key].count += giftCountOf(item, g.key);
+            giftTotals[g.key].money += giftMoneyOf(item, g.key, profile);
+        });
     });
 
     const commission = commissionByTiers(cumulative, profile);
@@ -181,6 +261,7 @@ function monthSummary(records, month, profile, settings) {
         tipInIncome: tipInIncome,
         flowers: flowers,
         flowerPrice: price,
+        giftTotals: giftTotals,
         base: base,
         total: round2(base + commission + (tipInIncome ? tips : 0)),
         threshold: threshold,
@@ -312,9 +393,10 @@ const FRUIT_SPOTS = [
 
 function fruitKindOf(record) {
     const score = Number(record && record.score) || 0;
-    const flowers = Number(record && record.flowerCount) || 0;
-    if (score >= 4 || flowers >= 6) return 2;
-    if (score >= 3 || flowers >= 3) return 1;
+    // 用所有礼物总件数判断，不只是花
+    const giftCount = giftTotalCountOf(record);
+    if (score >= 4 || giftCount >= 6) return 2;
+    if (score >= 3 || giftCount >= 3) return 1;
     return 0;
 }
 

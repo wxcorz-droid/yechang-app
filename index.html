@@ -715,6 +715,126 @@ body:not(.tabbar-on) .screen {
     text-align: center;
 }
 
+/* ===== 礼物网格 ===== */
+.gift-grid {
+    display: grid;
+    /* minmax(0,1fr) 防止内容撑破列宽 */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 4px;
+    width: 100%;
+}
+
+.gift-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    background: var(--c-soft-2);
+    border: 1.5px solid transparent;
+    transition: border-color .16s ease, background .16s ease;
+    min-width: 0;
+    overflow: hidden;
+}
+.gift-item.has-value {
+    background: var(--c-soft);
+    border-color: var(--c-main);
+}
+
+.gift-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.gift-icon { font-size: 15px; flex-shrink: 0; line-height: 1; }
+.gift-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gift-price {
+    margin-left: auto;
+    font-size: 9.5px;
+    color: var(--c-ink-2);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.gift-input-wrap {
+    display: flex;
+    align-items: stretch;
+    border-radius: 10px;
+    background: var(--c-white-soft);
+    overflow: hidden;
+    border: 1px solid var(--c-divider);
+}
+.gift-item.has-value .gift-input-wrap { border-color: transparent; }
+
+.gift-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 0 8px 10px;
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--c-ink);
+    outline: none;
+    font-variant-numeric: tabular-nums;
+}
+.gift-input::placeholder { color: rgba(107,122,116,.35); font-weight: 400; }
+.gift-input::-webkit-outer-spin-button,
+.gift-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.gift-input[type=number] { -moz-appearance: textfield; }
+
+.gift-unit {
+    display: flex;
+    align-items: center;
+    padding: 0 9px;
+    font-size: 10.5px;
+    color: var(--c-ink-2);
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.gift-sub {
+    font-size: 10px;
+    color: var(--c-main-deep);
+    font-weight: 600;
+    text-align: right;
+    min-height: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 不计业绩徽章 */
+.num-input-badge.no-business {
+    background: rgba(203,139,86,.15);
+    color: #b07b48;
+}
+
+/* 礼物合计 */
+.gift-total-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 13px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--c-soft);
+}
+.gift-total-k { font-size: 12px; color: var(--c-ink-2); }
+.gift-total-v {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-main-deep);
+    font-variant-numeric: tabular-nums;
+}
+
 /* 记录页：收入预览 */
 .income-preview {
     padding: 14px 16px;
@@ -1524,7 +1644,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                         <div class="mini-divider"></div>
                         <div class="mini-stat">
                             <span class="mini-value" id="msFlowers">0</span>
-                            <span class="mini-label">本月花束</span>
+                            <span class="mini-label">本月礼物</span>
                         </div>
                         <div class="mini-divider"></div>
                         <div class="mini-stat">
@@ -1604,27 +1724,21 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
         <div class="card field-block">
             <div class="field-label">
-                <span class="t">观众的反应</span>
-                <span class="h">直接输数字</span>
+                <span class="t">今晚收到的礼物</span>
+                <span class="h">除小费外都算业绩</span>
             </div>
 
-            <div class="num-input-row">
-                <div class="num-input-label">送花</div>
-                <div class="num-field">
-                    <input type="number" inputmode="numeric" id="flowerInput"
-                           min="0" max="999" step="1" placeholder="0">
-                    <span class="num-unit">朵</span>
-                </div>
-                <div class="num-input-foot">
-                    <span class="num-input-note" id="flowerPriceNote">一朵 ¥20</span>
-                    <span class="num-input-money" id="flowerMoneyLine">合 ¥0</span>
-                </div>
+            <div class="gift-grid" id="giftGrid"></div>
+
+            <div class="gift-total-line">
+                <span class="gift-total-k">礼物合计</span>
+                <span class="gift-total-v" id="giftTotalValue">¥0</span>
             </div>
 
-            <div class="num-input-row" id="tipInputRow">
+            <div class="num-input-row" id="tipInputRow" style="margin-top:12px;padding-top:14px;border-top:1px solid var(--c-divider);border-bottom:none">
                 <div class="num-input-label">
                     小费
-                    <span class="num-input-badge" id="tipNote">计入合计</span>
+                    <span class="num-input-badge no-business">不计业绩</span>
                 </div>
                 <div class="num-field">
                     <input type="text" inputmode="numeric" id="tipInput"
@@ -1633,7 +1747,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 </div>
                 <div class="num-input-foot">
                     <button class="tip-eye-btn" id="tipEyeBtn" type="button">显示</button>
-                    <span class="num-input-note" id="tipFootNote">不算营业额</span>
+                    <span class="num-input-note" id="tipFootNote">单独记录</span>
                 </div>
             </div>
 
@@ -2194,7 +2308,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         recordDate: '',
         form: {
             actions: [],
-            flowerCount: 0,
+            gifts: { flower: 0, bouquet: 0, song: 0, goldSong: 0, wings: 0 },
+            otherMoney: 0,
             tipCount: 0,
             tipAmount: 0,
             crowd: 1,
@@ -2360,7 +2475,14 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         $('mainCtaText').textContent = hasToday ? '补充或修改' : '开始记录';
 
         $('msDays').textContent = month.days;
-        $('msFlowers').textContent = month.flowers;
+        // 本月礼物总件数（所有按件计的礼物相加）
+        let giftCount = 0;
+        GIFT_TYPES.forEach(function (g) {
+            if (g.unit === 'count' && month.giftTotals[g.key]) {
+                giftCount += month.giftTotals[g.key].count;
+            }
+        });
+        $('msFlowers').textContent = giftCount;
         // 隐藏小费时首页也打码
         $('msTips').textContent = settings.hideTip ? '•••' : month.tips;
 
@@ -2429,9 +2551,18 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const existing = api.getByDate(d);
 
         if (existing) {
+            // 兼容旧记录：老数据只有 flowerCount，没有 gifts
+            const g = existing.gifts || {};
             state.form = {
                 actions: Array.isArray(existing.actions) ? existing.actions.slice() : [],
-                flowerCount: Number(existing.flowerCount) || 0,
+                gifts: {
+                    flower: Number(g.flower !== undefined ? g.flower : existing.flowerCount) || 0,
+                    bouquet: Number(g.bouquet) || 0,
+                    song: Number(g.song) || 0,
+                    goldSong: Number(g.goldSong) || 0,
+                    wings: Number(g.wings) || 0,
+                },
+                otherMoney: Number(g.otherMoney) || 0,
                 tipCount: Number(existing.tipCount) || 0,
                 tipAmount: Number(existing.tipAmount) || 0,
                 crowd: existing.crowd === undefined ? 1 : Number(existing.crowd),
@@ -2443,13 +2574,52 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             };
         } else {
             state.form = {
-                actions: [], flowerCount: 0, tipCount: 0, tipAmount: 0,
+                actions: [],
+                gifts: { flower: 0, bouquet: 0, song: 0, goldSong: 0, wings: 0 },
+                otherMoney: 0,
+                tipCount: 0, tipAmount: 0,
                 crowd: 1, score: 3, revenue: '', highlight: '', nextAction: '', songs: [],
             };
         }
 
         state.actionsDraft = settings.actions.map(function (a) { return { key: a.key, text: a.text }; });
         go('record');
+    }
+
+    // 渲染礼物网格
+    function renderGiftGrid(profile) {
+        const f = state.form;
+        const flowerPrice = Number(profile.flowerPrice) || 20;
+        let total = 0;
+
+        $('giftGrid').innerHTML = GIFT_TYPES.map(function (g) {
+            const isMoney = g.unit === 'money';
+            const count = isMoney ? (Number(f.otherMoney) || 0) : (Number(f.gifts[g.key]) || 0);
+            const unitPrice = g.key === 'flower' ? flowerPrice : g.price;
+            const moneyVal = isMoney ? count : count * unitPrice;
+            total += moneyVal;
+
+            const hasValue = count > 0 ? ' has-value' : '';
+            const priceText = isMoney ? '自定义' : ('¥' + money(unitPrice));
+
+            return '<div class="gift-item' + hasValue + '" data-gift="' + g.key + '">' +
+                '<div class="gift-head">' +
+                    '<span class="gift-icon">' + g.icon + '</span>' +
+                    '<span class="gift-name">' + esc(g.name) + '</span>' +
+                    '<span class="gift-price">' + priceText + '</span>' +
+                '</div>' +
+                '<div class="gift-input-wrap">' +
+                    '<input class="gift-input" type="text" inputmode="numeric" ' +
+                        'data-gift-input="' + g.key + '" ' +
+                        'value="' + (count ? String(count) : '') + '" ' +
+                        'placeholder="0" autocomplete="off">' +
+                    '<span class="gift-unit">' + (isMoney ? '元' : '个') + '</span>' +
+                '</div>' +
+                '<div class="gift-sub">' + (moneyVal > 0 ? ('¥' + money(moneyVal)) : '') + '</div>' +
+            '</div>';
+        }).join('');
+
+        $('giftTotalValue').textContent = '¥' + money(total);
     }
 
     function renderRecord() {
@@ -2469,8 +2639,6 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const settings = api.getSettings();
         const price = Number(profile.flowerPrice) || 20;
 
-        $('flowerPriceNote').textContent = '一朵 ¥' + price;
-
         // 动作 chips
         $('actChips').innerHTML = actions.map(function (a) {
             const on = f.actions.indexOf(a.key) >= 0 ? ' on' : '';
@@ -2478,12 +2646,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 (on ? '✓ ' : '') + esc(a.text) + '</button>';
         }).join('');
 
-        // 花束与小费：直接输入，只有值不同时才写回，避免打断输入
-        const flowerInput = $('flowerInput');
-        const wantFlower = f.flowerCount ? String(f.flowerCount) : '';
-        if (flowerInput.value !== wantFlower) { flowerInput.value = wantFlower; }
-
-        $('flowerMoneyLine').textContent = '合 ¥' + money(f.flowerCount * price);
+        // 礼物网格
+        renderGiftGrid(profile);
 
         const tipInput = $('tipInput');
         const maskTip = settings.hideTip && !state.tipPeek;
@@ -2508,7 +2672,11 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         } else {
             eyeBtn.style.display = 'none';
         }
-        $('tipNote').textContent = settings.tipInIncome ? '计入合计' : '不计入合计';
+        // 小费说明：是否计入最终到手
+        const tipFoot = $('tipFootNote');
+        if (tipFoot) {
+            tipFoot.textContent = settings.tipInIncome ? '计入最终到手' : '不计入最终到手';
+        }
 
         // 热度
         document.querySelectorAll('#crowdSeg .seg-item').forEach(function (el) {
@@ -2547,29 +2715,38 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     function updateLiveHint() {
         const profile = api.getProfile();
         const settings = api.getSettings();
-        const price = Number(profile.flowerPrice) || 20;
-        const flowerMoney = (Number(state.form.flowerCount) || 0) * price;
+        const flowerPrice = Number(profile.flowerPrice) || 20;
+
+        // 礼物合计（业绩）
+        let giftMoney = 0;
+        GIFT_TYPES.forEach(function (g) {
+            if (g.unit === 'money') {
+                giftMoney += Number(state.form.otherMoney) || 0;
+            } else {
+                const p = g.key === 'flower' ? flowerPrice : g.price;
+                giftMoney += (Number(state.form.gifts[g.key]) || 0) * p;
+            }
+        });
+
         const tip = Number(state.form.tipAmount) || 0;
         const tipIn = settings.tipInIncome;
 
-        // 收入预览三行
-        $('incomeFlower').textContent = '¥' + money(flowerMoney);
+        // 收入预览
+        $('incomeFlower').textContent = '¥' + money(giftMoney);
         $('incomeTip').textContent = settings.hideTip ? '•••' : ('¥' + money(tip));
         $('incomeTip').classList.toggle('tip-masked', settings.hideTip);
-        $('incomeTotal').textContent = '¥' + money(flowerMoney + (tipIn ? tip : 0));
+        $('incomeTotal').textContent = '¥' + money(giftMoney + (tipIn ? tip : 0));
 
-        // 小费不计入时，把这一行标灰并加说明
         $('incomeTipRow').style.opacity = tipIn ? '1' : '.6';
         $('incomeTipRow').querySelector('.income-k').textContent = tipIn ? '小费' : '小费（不计入）';
 
         const el = $('liveHint');
-        if (flowerMoney <= 0) { el.style.display = 'none'; return; }
+        if (giftMoney <= 0) { el.style.display = 'none'; return; }
 
-        // 这一晚如果单独套阶梯，大概拿多少提成（仅供参考，月度按累计算）
-        const commission = commissionByTiers(flowerMoney, profile);
+        const commission = commissionByTiers(giftMoney, profile);
         el.style.display = 'block';
-        el.textContent = '按单晚算，花束提成约 ¥' + money(commission) +
-            '（月度提成按累计额计算，会更划算）';
+        el.textContent = '这一晚业绩 ¥' + money(giftMoney) + '，按单晚算提成约 ¥' + money(commission) +
+            '（月度按累计额算会更划算）';
     }
 
     function toggleAction(key) {
@@ -2589,22 +2766,42 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         if (!d) { toast('日期丢失，请重新打开'); return; }
 
         const profile = api.getProfile();
-        const price = Number(profile.flowerPrice) || 20;
-        const flowerCount = Number(f.flowerCount) || 0;
-        // 营业额由花束数推算，不再手填
-        const revenue = flowerCount * price;
+        const flowerPrice = Number(profile.flowerPrice) || 20;
+
+        // 组装 gifts：数量为 0 的项也存，方便编辑时回填
+        const gifts = {
+            flower: Number(f.gifts.flower) || 0,
+            bouquet: Number(f.gifts.bouquet) || 0,
+            song: Number(f.gifts.song) || 0,
+            goldSong: Number(f.gifts.goldSong) || 0,
+            wings: Number(f.gifts.wings) || 0,
+            otherMoney: Number(f.otherMoney) || 0,
+        };
+
+        // 业绩 = 所有礼物金额之和（不含小费）
+        let revenue = 0;
+        GIFT_TYPES.forEach(function (g) {
+            if (g.unit === 'money') {
+                revenue += gifts.otherMoney;
+            } else {
+                const p = g.key === 'flower' ? flowerPrice : g.price;
+                revenue += (Number(gifts[g.key]) || 0) * p;
+            }
+        });
 
         const record = {
             date: d,
             actions: f.actions.slice(),
             actionCount: f.actions.length,
-            flowerCount: flowerCount,
+            gifts: gifts,
+            // 保留 flowerCount 字段，兼容旧版本数据的读取
+            flowerCount: gifts.flower,
             tipCount: Number(f.tipCount) || 0,
             tipAmount: Number(f.tipAmount) || 0,
             crowd: Number(f.crowd) || 0,
             score: Number(f.score) || 0,
             revenue: revenue,
-            flowerPrice: price,
+            flowerPrice: flowerPrice,
             highlight: String(f.highlight || '').trim(),
             nextAction: String(f.nextAction || '').trim(),
             note: String(f.highlight || '').trim(),
@@ -2624,9 +2821,21 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const tree = buildTree(api.listRecords());
         $('cheerFruit').className = 'cheer-fruit kind-' + kind;
         $('cheerTitle').textContent = isEdit ? '记录已更新' : '树上多了一颗果实';
+
+        // 列一下收到了哪些礼物
         const parts = [];
-        if (record.flowerCount > 0) { parts.push('收到 ' + record.flowerCount + ' 束花'); }
-        if (record.revenue > 0) { parts.push('今晚花 ¥' + money(record.revenue)); }
+        const received = [];
+        GIFT_TYPES.forEach(function (g) {
+            if (g.unit === 'count') {
+                const n = Number(record.gifts && record.gifts[g.key]) || 0;
+                if (n > 0) { received.push(g.short + '×' + n); }
+            }
+        });
+        if (record.gifts && Number(record.gifts.otherMoney) > 0) {
+            received.push('其他 ¥' + money(record.gifts.otherMoney));
+        }
+        if (received.length) { parts.push(received.join('、')); }
+        if (record.revenue > 0) { parts.push('业绩 ¥' + money(record.revenue)); }
         parts.push('已记录 ' + tree.days + ' 晚');
         $('cheerSub').textContent = parts.join(' · ');
 
@@ -2913,6 +3122,18 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
         $('dayList').innerHTML = desc.map(function (r) {
             const actions = Array.isArray(r.actions) ? r.actions : [];
+            const prof = api.getProfile();
+            // 这一天收到的礼物
+            const got = [];
+            GIFT_TYPES.forEach(function (g) {
+                if (g.unit === 'count') {
+                    const n = giftCountOf(r, g.key);
+                    if (n > 0) { got.push(g.short + '×' + n); }
+                } else {
+                    const m = giftMoneyOf(r, g.key, prof);
+                    if (m > 0) { got.push('其他 ¥' + money(m)); }
+                }
+            });
             return '<div class="day-row" data-date="' + esc(r.date) + '">' +
                 '<div class="day-head">' +
                 '<span class="d-date">' + esc(r.date.slice(5)) + '</span>' +
@@ -2921,8 +3142,9 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 '</div>' +
                 '<div class="day-detail">' +
                 '<div class="detail-line"><span class="dk">动作</span><span class="dv">' + (actions.length ? actions.length + ' 个' : '没记') + '</span></div>' +
-                '<div class="detail-line"><span class="dk">花 / 小费</span><span class="dv">' + (Number(r.flowerCount) || 0) + ' 束 / ' + (maskTip ? '•••' : ('¥' + money(r.tipAmount))) + '</span></div>' +
-                '<div class="detail-line"><span class="dk">营业额</span><span class="dv">¥' + money(r.revenue) + '</span></div>' +
+                '<div class="detail-line"><span class="dk">礼物</span><span class="dv">' + (got.length ? esc(got.join('、')) : '无') + '</span></div>' +
+                '<div class="detail-line"><span class="dk">业绩</span><span class="dv">¥' + money(revenueOf(r, prof)) + '</span></div>' +
+                '<div class="detail-line"><span class="dk">小费</span><span class="dv">' + (maskTip ? '•••' : ('¥' + money(r.tipAmount))) + '</span></div>' +
                 (r.highlight ? '<div class="detail-line"><span class="dk">最亮的</span><span class="dv">' + esc(r.highlight) + '</span></div>' : '') +
                 (r.nextAction ? '<div class="detail-line"><span class="dk">想改的</span><span class="dv">' + esc(r.nextAction) + '</span></div>' : '') +
                 '<button class="day-edit-btn" data-edit="' + esc(r.date) + '">修改这一天的记录</button>' +
@@ -3095,28 +3317,43 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
         if (!list.length) { return '（' + label + '还没有记录）'; }
 
-        // 营业额一律按花束数 × 单价重算，保证与设置一致
-        const calcRevenue = function (r) {
-            const count = Number(r.flowerCount) || 0;
-            return count > 0 ? count * price : (Number(r.revenue) || 0);
-        };
+        // 业绩一律按礼物明细重算，保证与当前设置一致
+        const calcRevenue = function (r) { return revenueOf(r, profile); };
 
         const total = list.reduce(function (s, r) { return s + calcRevenue(r); }, 0);
         const tips = list.reduce(function (s, r) { return s + (Number(r.tipAmount) || 0); }, 0);
-        const flowers = list.reduce(function (s, r) { return s + (Number(r.flowerCount) || 0); }, 0);
         const commission = commissionByTiers(total, profile);
         const tipText = hideTip ? '•••' : ('¥' + money(tips));
+
+        // 各礼物汇总
+        const giftSum = {};
+        GIFT_TYPES.forEach(function (g) { giftSum[g.key] = { count: 0, money: 0 }; });
+        list.forEach(function (r) {
+            GIFT_TYPES.forEach(function (g) {
+                giftSum[g.key].count += giftCountOf(r, g.key);
+                giftSum[g.key].money += giftMoneyOf(r, g.key, profile);
+            });
+        });
 
         const lines = [];
         lines.push('夜唱手记 · ' + label + '记录');
         lines.push('导出时间：' + today());
         lines.push('------------------------------');
         lines.push('场次：' + list.length);
-        lines.push('花束：' + flowers + ' 束（一朵 ¥' + money(price) + '）');
-        lines.push('花（打赏）合计：¥' + money(total));
+        lines.push('业绩（礼物合计）：¥' + money(total));
         lines.push('提成：¥' + money(commission));
         lines.push('小费：' + tipText + (tipIn ? '' : '（不计入合计）'));
         lines.push('含底薪合计：¥' + money((Number(profile.baseSalary) || 0) + commission + (tipIn ? tips : 0)));
+        lines.push('');
+        lines.push('礼物明细：');
+        GIFT_TYPES.forEach(function (g) {
+            const s = giftSum[g.key];
+            if (g.unit === 'money') {
+                if (s.money > 0) { lines.push('  ' + g.name + '：¥' + money(s.money)); }
+            } else if (s.count > 0) {
+                lines.push('  ' + g.name + '：' + s.count + ' 个 × ¥' + money(g.key === 'flower' ? price : g.price) + ' = ¥' + money(s.money));
+            }
+        });
         lines.push('------------------------------');
         lines.push('');
 
@@ -3126,10 +3363,22 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 const hit = settings.actions.filter(function (a) { return a.key === k; })[0];
                 return hit ? hit.text : k;
             });
+            // 这一晚的礼物清单
+            const got = [];
+            GIFT_TYPES.forEach(function (g) {
+                if (g.unit === 'count') {
+                    const n = giftCountOf(r, g.key);
+                    if (n > 0) { got.push(g.name + '×' + n); }
+                } else {
+                    const m = giftMoneyOf(r, g.key, profile);
+                    if (m > 0) { got.push('其他 ¥' + money(m)); }
+                }
+            });
+
             lines.push(r.date + '  ' + weekdayText(r.date));
             lines.push('  动作：' + (names.length ? names.join('、') : '未记录'));
-            lines.push('  花：' + (Number(r.flowerCount) || 0) + ' 束 ｜ 小费：' + (hideTip ? '•••' : ('¥' + money(r.tipAmount))));
-            lines.push('  营业额：¥' + money(calcRevenue(r)));
+            lines.push('  礼物：' + (got.length ? got.join('、') : '无'));
+            lines.push('  业绩：¥' + money(calcRevenue(r)) + ' ｜ 小费：' + (hideTip ? '•••' : ('¥' + money(r.tipAmount))));
             if (r.highlight) { lines.push('  最亮的瞬间：' + r.highlight); }
             if (r.nextAction) { lines.push('  明天要改的：' + r.nextAction); }
             lines.push('');
@@ -3246,14 +3495,50 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     });
 
     // 记录页输入
-    // 送花：直接输朵数，实时算钱
-    $('flowerInput').addEventListener('input', function (e) {
-        let v = parseInt(e.target.value, 10);
+    // 礼物网格：事件委托，输入即算
+    $('giftGrid').addEventListener('input', function (e) {
+        const input = e.target.closest('[data-gift-input]');
+        if (!input) { return; }
+        const key = input.dataset.giftInput;
+        const def = giftOf(key);
+        if (!def) { return; }
+
+        // 只保留数字
+        const cleaned = input.value.replace(/[^\d]/g, '').slice(0, def.unit === 'money' ? 7 : 4);
+        if (cleaned !== input.value) { input.value = cleaned; }
+
+        let v = parseInt(cleaned, 10);
         if (!Number.isFinite(v) || v < 0) { v = 0; }
-        if (v > 999) { v = 999; e.target.value = '999'; }
-        state.form.flowerCount = v;
-        const price = Number(api.getProfile().flowerPrice) || 20;
-        $('flowerMoneyLine').textContent = '合 ¥' + money(v * price);
+
+        if (def.unit === 'money') {
+            state.form.otherMoney = v;
+        } else {
+            state.form.gifts[key] = v;
+        }
+
+        // 实时更新这一项的金额显示和高亮状态
+        const card = input.closest('.gift-item');
+        const profile = api.getProfile();
+        const flowerPrice = Number(profile.flowerPrice) || 20;
+        const unitPrice = key === 'flower' ? flowerPrice : def.price;
+        const moneyVal = def.unit === 'money' ? v : v * unitPrice;
+
+        card.classList.toggle('has-value', v > 0);
+        const sub = card.querySelector('.gift-sub');
+        if (sub) { sub.textContent = moneyVal > 0 ? ('¥' + money(moneyVal)) : ''; }
+
+        // 重新算礼物合计
+        let total = 0;
+        GIFT_TYPES.forEach(function (g) {
+            if (g.unit === 'money') {
+                total += Number(state.form.otherMoney) || 0;
+            } else {
+                const p = g.key === 'flower' ? flowerPrice : g.price;
+                total += (Number(state.form.gifts[g.key]) || 0) * p;
+            }
+        });
+        $('giftTotalValue').textContent = '¥' + money(total);
+
         updateLiveHint();
     });
 
@@ -3263,7 +3548,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         if (state.tipPeek === false && api.getSettings().hideTip) {
             state.tipPeek = true;
             e.target.value = state.form.tipAmount ? String(state.form.tipAmount) : '';
-            $('tipEyeBtn').textContent = '隐藏';
+            $('tipEyeBtn').textContent = '收起';
         }
     });
 
