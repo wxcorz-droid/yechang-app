@@ -444,6 +444,10 @@ const api = {
             tipInIncome: !saved || saved.tipInIncome !== false,
             // 输入小费时是否隐藏数字（隐私）
             hideTip: !!(saved && saved.hideTip === true),
+            // 深色模式
+            darkMode: !!(saved && saved.darkMode === true),
+            // 上次备份时间
+            lastBackupAt: (saved && saved.lastBackupAt) || null,
         };
     },
     saveSettings(patch) {

@@ -30,6 +30,29 @@
     --c-ink-2: #6b7a74;
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-t: env(safe-area-inset-top, 0px);
+
+    /* 明暗两套底层色 */
+    --c-bg: #fbf7f0;
+    --c-bg-grad: #f2f9f6;
+    --c-card: rgba(255,255,255,.82);
+    --c-card-border: rgba(255,255,255,.9);
+    --c-card-solid: #fdfbf6;
+    --c-shadow: rgba(47,58,54,.05);
+    --c-divider: rgba(47,58,54,.06);
+    --c-tabbar: rgba(251,247,240,.94);
+    --c-white-soft: rgba(255,255,255,.72);
+}
+
+html.dark {
+    --c-bg: #151a19;
+    --c-bg-grad: #1a2120;
+    --c-card: rgba(38,46,44,.86);
+    --c-card-border: rgba(255,255,255,.07);
+    --c-card-solid: #232b29;
+    --c-shadow: rgba(0,0,0,.3);
+    --c-divider: rgba(255,255,255,.08);
+    --c-tabbar: rgba(21,26,25,.95);
+    --c-white-soft: rgba(255,255,255,.06);
 }
 
 html.theme-mint {
@@ -53,11 +76,77 @@ html.theme-pink {
     --c-accent: #a9c8b8; --c-ink: #3a2e31; --c-ink-2: #7d6a6e;
 }
 
+/* ===== 深色模式下重新定义主色，保证对比度 ===== */
+html.dark.theme-mint {
+    --c-main: #6fae97; --c-main-deep: #8fd0b8;
+    --c-soft: rgba(127,191,168,.14); --c-soft-2: rgba(127,191,168,.07);
+    --c-accent: #e8a58f; --c-ink: #e6efeb; --c-ink-2: #96a8a1;
+}
+html.dark.theme-cream {
+    --c-main: #d9a068; --c-main-deep: #f0c28c;
+    --c-soft: rgba(240,181,124,.14); --c-soft-2: rgba(240,181,124,.07);
+    --c-accent: #9dc6b5; --c-ink: #f0e9e0; --c-ink-2: #a89c8e;
+}
+html.dark.theme-night {
+    --c-main: #7d97b8; --c-main-deep: #a8c2e0;
+    --c-soft: rgba(143,168,200,.14); --c-soft-2: rgba(143,168,200,.07);
+    --c-accent: #e5b7a1; --c-ink: #e4eaf2; --c-ink-2: #8f9dad;
+}
+html.dark.theme-pink {
+    --c-main: #d4878f; --c-main-deep: #f0a8b0;
+    --c-soft: rgba(232,163,172,.14); --c-soft-2: rgba(232,163,172,.07);
+    --c-accent: #a9c8b8; --c-ink: #f2e6e8; --c-ink-2: #a89599;
+}
+
+/* ===== 深色模式细节修正 ===== */
+html.dark .dot-btn.on,
+html.dark .seg-item.on,
+html.dark .chip.on {
+    color: #121716;
+}
+html.dark .save-btn,
+html.dark .mini-btn:not(.ghost):not(.danger) {
+    color: #121716;
+}
+html.dark .main-card .main-title,
+html.dark .main-card .mini-value,
+html.dark .main-card .main-cta,
+html.dark .promise-t { color: #fff; }
+html.dark .promise-card .promise-k,
+html.dark .promise-card .promise-r { color: rgba(255,255,255,.85); }
+/* 日期选择器在深色下用反色图标 */
+html.dark input[type="date"] { color-scheme: dark; }
+html.dark .num-field input,
+html.dark .rate-input,
+html.dark .text-area { color-scheme: dark; }
+/* 输入框聚焦时不要变成纯白 */
+html.dark .num-field:focus-within { background: rgba(255,255,255,.06); }
+/* 空态虚线 */
+html.dark .empty-box { border-color: rgba(127,191,168,.28); }
+/* 树场景背景 */
+html.dark .tree-scene {
+    background: linear-gradient(180deg, var(--c-bg-grad) 0%, rgba(21,26,25,.5) 100%);
+}
+html.dark .cloud,
+html.dark .cloud::before,
+html.dark .cloud::after { background: rgba(255,255,255,.12); }
+html.dark .ground { background: radial-gradient(ellipse, rgba(127,191,168,.18) 0%, rgba(127,191,168,0) 70%); }
+/* 弹层遮罩 */
+html.dark .cheer-mask { background: rgba(0,0,0,.6); }
+/* 热力图空格 */
+html.dark .heat-cell { background: rgba(255,255,255,.05); }
+/* 导出预览等宽区 */
+html.dark .preview-box { background: rgba(255,255,255,.05); }
+/* 危险色在深色下调亮 */
+html.dark .danger,
+html.dark #clearDataBtn { color: #e88b8b !important; }
+html.dark .action-del { color: #e88b8b; }
+
 html, body {
     margin: 0;
     padding: 0;
     min-height: 100%;
-    background: #fbf7f0;
+    background: var(--c-bg);
     color: var(--c-ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -68,7 +157,7 @@ html, body {
 
 body {
     /* 防止 iOS 弹性滚动露出白底 */
-    background: linear-gradient(180deg, var(--c-soft-2) 0%, #fbf7f0 42%, #fbf7f0 100%);
+    background: linear-gradient(180deg, var(--c-bg-grad) 0%, var(--c-bg) 42%, var(--c-bg) 100%);
     background-attachment: fixed;
     min-height: 100vh;
 }
@@ -155,9 +244,9 @@ body:not(.tabbar-on) .screen {
 /* ===== 通用卡片 ===== */
 .card {
     border-radius: 22px;
-    background: rgba(255,255,255,.82);
-    border: 1px solid rgba(255,255,255,.9);
-    box-shadow: 0 7px 20px rgba(47,58,54,.05);
+    background: var(--c-card);
+    border: 1px solid var(--c-card-border);
+    box-shadow: 0 7px 20px var(--c-shadow);
     padding: 22px 20px;
 }
 
@@ -196,10 +285,10 @@ body:not(.tabbar-on) .screen {
     width: 36px; height: 36px;
     margin-left: 8px;
     display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(255,255,255,.9);
+    border: 1px solid var(--c-card-border);
     border-radius: 50%;
-    background: rgba(255,255,255,.66);
-    box-shadow: 0 4px 11px rgba(47,58,54,.06);
+    background: var(--c-white-soft);
+    box-shadow: 0 4px 11px var(--c-shadow);
     font-size: 15px;
     font-weight: 600;
     color: var(--c-main-deep);
@@ -216,7 +305,7 @@ body:not(.tabbar-on) .screen {
     margin-left: auto;
     padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(255,255,255,.78);
+    background: var(--c-white-soft);
     font-size: 11px;
     color: var(--c-ink-2);
 }
@@ -308,7 +397,7 @@ body:not(.tabbar-on) .screen {
     padding: 28px 0;
     border: 1.5px dashed rgba(127,191,168,.42);
     border-radius: 18px;
-    background: rgba(255,255,255,.6);
+    background: var(--c-white-soft);
 }
 .empty-circle {
     width: 48px; height: 48px; border-radius: 50%;
@@ -324,9 +413,9 @@ body:not(.tabbar-on) .screen {
     display: flex; align-items: center;
     margin-bottom: 10px; padding: 13px 14px;
     border-radius: 16px;
-    background: rgba(255,255,255,.8);
-    border: 1px solid rgba(255,255,255,.92);
-    box-shadow: 0 5px 15px rgba(47,58,54,.04);
+    background: var(--c-white-soft);
+    border: 1px solid var(--c-card-border);
+    box-shadow: 0 5px 15px var(--c-shadow);
     transition: transform .16s ease;
     cursor: pointer;
 }
@@ -384,7 +473,7 @@ body:not(.tabbar-on) .screen {
 .ring-inner {
     position: absolute; inset: 5px;
     border-radius: 50%;
-    background: #fbf7f0;
+    background: var(--c-bg);
     display: flex; align-items: center; justify-content: center;
     font-size: 14px; font-weight: 700; color: var(--c-main-deep);
 }
@@ -402,7 +491,7 @@ body:not(.tabbar-on) .screen {
     padding: 8px 14px;
     border-radius: 999px;
     border: 1.5px solid rgba(127,191,168,.4);
-    background: rgba(255,255,255,.7);
+    background: var(--c-white-soft);
     font-size: 12.5px; color: var(--c-ink-2);
     transition: all .18s ease;
 }
@@ -419,7 +508,7 @@ body:not(.tabbar-on) .screen {
 .counter-row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 9px 0;
-    border-bottom: 1px solid rgba(47,58,54,.06);
+    border-bottom: 1px solid var(--c-divider);
 }
 .counter-row:last-child { border-bottom: none; }
 .counter-label { font-size: 13.5px; color: var(--c-ink); }
@@ -437,7 +526,7 @@ body:not(.tabbar-on) .screen {
 .seg { display: flex; gap: 7px; flex-wrap: wrap; }
 .seg-item {
     padding: 7px 13px; border-radius: 999px;
-    background: rgba(255,255,255,.7);
+    background: var(--c-white-soft);
     border: 1.5px solid transparent;
     font-size: 12px; color: var(--c-ink-2);
 }
@@ -450,7 +539,7 @@ body:not(.tabbar-on) .screen {
 .dot-btn {
     flex: 1; height: 44px; border-radius: 13px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,.7);
+    background: var(--c-white-soft);
     border: 1.5px solid transparent;
     font-size: 17px; font-weight: 700; color: var(--c-ink-2);
     transition: all .18s ease;
@@ -492,6 +581,140 @@ body:not(.tabbar-on) .screen {
     font-weight: 600;
 }
 
+/* ===== 数字直输行（送花 / 小费） ===== */
+.num-input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--c-divider);
+}
+.num-input-row:last-of-type { border-bottom: none; }
+
+.num-input-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--c-ink-2);
+    letter-spacing: .3px;
+}
+.num-input-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--c-soft);
+    color: var(--c-main-deep);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.num-field {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border-radius: 13px;
+    background: var(--c-soft);
+    overflow: hidden;
+    border: 1.5px solid transparent;
+    transition: border-color .16s ease;
+}
+.num-field:focus-within {
+    border-color: var(--c-main);
+    background: var(--c-white-soft);
+}
+
+.num-field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 12px 0 12px 15px;
+    border: none;
+    background: transparent;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--c-ink);
+    outline: none;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+}
+.num-field input::placeholder {
+    color: rgba(107,122,116,.4);
+    font-weight: 400;
+}
+/* 去掉 number 的上下箭头 */
+.num-field input::-webkit-outer-spin-button,
+.num-field input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.num-field input[type=number] { -moz-appearance: textfield; }
+
+.num-unit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    min-width: 54px;
+    font-size: 13px;
+    color: var(--c-ink-2);
+    background: var(--c-white-soft);
+    flex: 0 0 auto;
+    white-space: nowrap;
+    border-left: 1px solid var(--c-divider);
+}
+
+.num-input-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 18px;
+}
+.num-input-note {
+    font-size: 10.5px;
+    color: var(--c-ink-2);
+    white-space: nowrap;
+}
+.num-input-money {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-main-deep);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+.num-input-side {
+    display: none;
+}
+
+.tip-eye-btn {
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: var(--c-soft);
+    color: var(--c-main-deep);
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all .16s ease;
+}
+.tip-eye-btn.active {
+    background: var(--c-main);
+    color: #fff;
+    border-color: var(--c-main);
+}
+.tip-eye-btn:active { opacity: .7; }
+
+.tip-hidden-hint {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(127,191,168,.14);
+    font-size: 10.5px;
+    color: var(--c-main-deep);
+    text-align: center;
+}
+
 /* 记录页：收入预览 */
 .income-preview {
     padding: 14px 16px;
@@ -507,7 +730,7 @@ body:not(.tabbar-on) .screen {
 .income-row .income-v { font-weight: 700; color: var(--c-ink); }
 .income-row.total {
     margin-top: 6px; padding-top: 10px;
-    border-top: 1px solid rgba(47,58,54,.08);
+    border-top: 1px solid var(--c-divider);
     font-size: 14px;
 }
 .income-row.total .income-v { font-size: 20px; color: var(--c-main-deep); }
@@ -520,8 +743,8 @@ body:not(.tabbar-on) .screen {
     margin: 0 0 14px;
     padding: 10px 13px;
     border-radius: 14px;
-    background: rgba(255,255,255,.72);
-    border: 1px solid rgba(255,255,255,.9);
+    background: var(--c-white-soft);
+    border: 1px solid var(--c-card-border);
 }
 .date-picker-label { font-size: 12px; color: var(--c-ink-2); flex-shrink: 0; }
 .date-picker-input {
@@ -593,12 +816,12 @@ body:not(.tabbar-on) .screen {
     position: absolute;
     height: 14px; width: 54px;
     border-radius: 999px;
-    background: rgba(255,255,255,.86);
+    background: var(--c-white-soft);
     animation: drift 22s linear infinite;
 }
 .cloud::before, .cloud::after {
     content: ''; position: absolute; border-radius: 50%;
-    background: rgba(255,255,255,.86);
+    background: var(--c-white-soft);
 }
 .cloud::before { width: 20px; height: 20px; left: 8px; top: -8px; }
 .cloud::after { width: 14px; height: 14px; right: 9px; top: -5px; }
@@ -718,7 +941,7 @@ body:not(.tabbar-on) .screen {
 .tree-days { font-size: 12px; color: var(--c-ink-2); margin-top: 3px; }
 .tree-streak {
     padding: 5px 11px; border-radius: 999px;
-    background: rgba(255,255,255,.8);
+    background: var(--c-white-soft);
     font-size: 11px; color: var(--c-ink-2);
     display: flex; align-items: center;
 }
@@ -732,8 +955,8 @@ body:not(.tabbar-on) .screen {
 .badge {
     padding: 13px 6px;
     border-radius: 14px;
-    background: rgba(255,255,255,.72);
-    border: 1px solid rgba(255,255,255,.9);
+    background: var(--c-white-soft);
+    border: 1px solid var(--c-card-border);
     text-align: center;
     transition: all .2s ease;
 }
@@ -781,7 +1004,7 @@ body:not(.tabbar-on) .screen {
 .calc-split {
     display: flex; align-items: center;
     margin-top: 14px; padding-top: 13px;
-    border-top: 1px solid rgba(47,58,54,.07);
+    border-top: 1px solid var(--c-divider);
 }
 .split-item { flex: 1; }
 .split-item .k { font-size: 10px; color: var(--c-ink-2); }
@@ -792,7 +1015,7 @@ body:not(.tabbar-on) .screen {
 .tier-row {
     display: flex; align-items: center;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(47,58,54,.05);
+    border-bottom: 1px solid var(--c-divider);
     font-size: 12px;
     transition: opacity .2s ease;
 }
@@ -823,9 +1046,9 @@ body:not(.tabbar-on) .screen {
 }
 .key {
     height: 52px; border-radius: 14px;
-    background: rgba(255,255,255,.86);
-    border: 1px solid rgba(255,255,255,.95);
-    box-shadow: 0 4px 12px rgba(47,58,54,.05);
+    background: var(--c-white-soft);
+    border: 1px solid var(--c-card-border);
+    box-shadow: 0 4px 12px var(--c-shadow);
     font-size: 20px; font-weight: 600; color: var(--c-ink);
     display: flex; align-items: center; justify-content: center;
     transition: transform .12s ease, background .12s ease;
@@ -881,7 +1104,7 @@ body:not(.tabbar-on) .screen {
 .heat-cell.lv3 { background: rgba(127,191,168,.75); }
 .heat-cell.lv4 { background: var(--c-main-deep); }
 
-.rank-row { display: flex; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(47,58,54,.05); font-size: 13px; }
+.rank-row { display: flex; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--c-divider); font-size: 13px; }
 .rank-row:last-child { border-bottom: none; }
 .rank-no {
     width: 19px; height: 19px; border-radius: 6px;
@@ -907,8 +1130,8 @@ body:not(.tabbar-on) .screen {
 
 .day-row {
     border-radius: 16px;
-    background: rgba(255,255,255,.8);
-    border: 1px solid rgba(255,255,255,.92);
+    background: var(--c-white-soft);
+    border: 1px solid var(--c-card-border);
     margin-bottom: 9px;
     overflow: hidden;
 }
@@ -946,13 +1169,17 @@ body:not(.tabbar-on) .screen {
     display: flex; align-items: center;
     padding: 12px 14px;
     border-radius: 14px;
-    background: rgba(255,255,255,.75);
+    background: var(--c-white-soft);
     border: 2px solid transparent;
     transition: all .18s ease;
     cursor: pointer;
 }
 .theme-item.on { border-color: var(--c-main-deep); background: rgba(255,255,255,.95); }
-.theme-dot { width: 20px; height: 20px; border-radius: 50%; margin-right: 9px; flex-shrink: 0; }
+.theme-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    margin-right: 9px; flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+}
 .theme-name { font-size: 13px; font-weight: 600; }
 .theme-desc { margin-left: auto; font-size: 10px; color: var(--c-ink-2); }
 
@@ -990,7 +1217,7 @@ body:not(.tabbar-on) .screen {
 .action-edit-row {
     display: flex; align-items: center;
     padding: 9px 0;
-    border-bottom: 1px solid rgba(47,58,54,.05);
+    border-bottom: 1px solid var(--c-divider);
 }
 .action-edit-row:last-child { border-bottom: none; }
 .action-edit-input {
@@ -1001,6 +1228,58 @@ body:not(.tabbar-on) .screen {
 }
 .action-del { width: 26px; height: 26px; border-radius: 50%; color: #c35b5b; font-size: 16px; display: flex; align-items: center; justify-content: center; }
 .action-del:active { background: rgba(195,91,91,.1); }
+
+/* ===== 备份 / 还原按钮 ===== */
+.backup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 13px;
+}
+.backup-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 15px;
+    background: var(--c-soft);
+    border: 1.5px solid transparent;
+    text-align: left;
+    transition: transform .14s ease, border-color .16s ease;
+}
+.backup-btn.primary {
+    background: rgba(127,191,168,.2);
+    border-color: rgba(127,191,168,.35);
+}
+.backup-btn:active { transform: scale(.98); }
+
+.backup-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--c-white-soft);
+    color: var(--c-main-deep);
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.backup-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.backup-text b { font-size: 13.5px; font-weight: 700; color: var(--c-ink); }
+.backup-text em {
+    font-style: normal;
+    font-size: 10.5px;
+    color: var(--c-ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.backup-meta {
+    margin-top: 11px;
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--c-ink-2);
+}
 
 .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
 .switch {
@@ -1021,7 +1300,7 @@ body:not(.tabbar-on) .screen {
 .entry-row {
     display: flex; align-items: center;
     padding: 13px 0;
-    border-bottom: 1px solid rgba(47,58,54,.05);
+    border-bottom: 1px solid var(--c-divider);
     font-size: 13.5px;
     cursor: pointer;
 }
@@ -1033,7 +1312,7 @@ body:not(.tabbar-on) .screen {
 .range-item {
     flex: 1; padding: 9px 0;
     border-radius: 12px; text-align: center;
-    background: rgba(255,255,255,.72);
+    background: var(--c-white-soft);
     font-size: 12.5px; color: var(--c-ink-2);
     border: 1.5px solid transparent;
 }
@@ -1058,10 +1337,10 @@ body:not(.tabbar-on) .screen {
     z-index: 100;
     display: none;
     padding-bottom: var(--safe-b);
-    background: rgba(251,247,240,.94);
+    background: var(--c-tabbar);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    border-top: 1px solid rgba(47,58,54,.06);
+    border-top: 1px solid var(--c-divider);
 }
 /* 只在有 tab 的页面显示导航 */
 body.tabbar-on .tabbar { display: flex; }
@@ -1100,7 +1379,7 @@ body.tabbar-on .tabbar { display: flex; }
     width: 100%; max-width: 300px;
     padding: 28px 24px 22px;
     border-radius: 26px;
-    background: #fdfbf6;
+    background: var(--c-card-solid);
     text-align: center;
     animation: popIn .42s cubic-bezier(.22,.68,.36,1) both;
     box-shadow: 0 20px 50px rgba(0,0,0,.18);
@@ -1326,26 +1605,41 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         <div class="card field-block">
             <div class="field-label">
                 <span class="t">观众的反应</span>
-                <span class="h">送花与小费是最直接的信号</span>
+                <span class="h">直接输数字</span>
             </div>
-            <div class="counter-row">
-                <span class="counter-label">送了 <b id="flowerPriceLabel" style="color:var(--c-main-deep)">20</b> 元的花</span>
-                <div class="counter-ctl">
-                    <button class="counter-btn" data-count="flower" data-step="-1">−</button>
-                    <span class="counter-val" id="flowerVal">0</span>
-                    <button class="counter-btn" data-count="flower" data-step="1">+</button>
+
+            <div class="num-input-row">
+                <div class="num-input-label">送花</div>
+                <div class="num-field">
+                    <input type="number" inputmode="numeric" id="flowerInput"
+                           min="0" max="999" step="1" placeholder="0">
+                    <span class="num-unit">朵</span>
+                </div>
+                <div class="num-input-foot">
+                    <span class="num-input-note" id="flowerPriceNote">一朵 ¥20</span>
+                    <span class="num-input-money" id="flowerMoneyLine">合 ¥0</span>
                 </div>
             </div>
-            <div class="flower-money-line" id="flowerMoneyLine">合 ¥0</div>
-            <div class="counter-row">
-                <span class="counter-label">小费</span>
-                <div class="counter-ctl">
-                    <button class="counter-btn" data-count="tipAmount" data-step="-50">−</button>
-                    <span class="counter-val" id="tipAmountVal">0</span>
-                    <button class="counter-btn" data-count="tipAmount" data-step="50">+</button>
+
+            <div class="num-input-row" id="tipInputRow">
+                <div class="num-input-label">
+                    小费
+                    <span class="num-input-badge" id="tipNote">计入合计</span>
+                </div>
+                <div class="num-field">
+                    <input type="text" inputmode="numeric" id="tipInput"
+                           placeholder="0" autocomplete="off">
+                    <span class="num-unit">元</span>
+                </div>
+                <div class="num-input-foot">
+                    <button class="tip-eye-btn" id="tipEyeBtn" type="button">显示</button>
+                    <span class="num-input-note" id="tipFootNote">不算营业额</span>
                 </div>
             </div>
-            <div class="flower-money-line" id="tipHiddenHint" style="display:none">小费数字已隐藏</div>
+
+            <div class="tip-hidden-hint" id="tipHiddenHint" style="display:none">
+                小费数字已隐藏（设置里可关）
+            </div>
         </div>
 
         <div class="card field-block">
@@ -1643,8 +1937,15 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         </div>
 
         <div class="card">
+            <div class="switch-row" style="padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid rgba(47,58,54,.06)">
+                <div>
+                    <div style="font-size:14px;font-weight:700">深色模式</div>
+                    <div style="margin-top:3px;font-size:11px;color:var(--c-ink-2)">晚上看不刺眼</div>
+                </div>
+                <button class="switch" id="darkSwitch"></button>
+            </div>
             <div class="field-label" style="margin-bottom:10px">
-                <span class="t" style="font-size:14px">换个颜色</span>
+                <span class="t" style="font-size:14px">配色</span>
                 <span class="h">点一下立刻换</span>
             </div>
             <div class="theme-grid" id="themeGrid"></div>
@@ -1756,6 +2057,42 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             <div class="entry-row" data-go="calculator">收入计算器 <span class="arrow">›</span></div>
             <div class="entry-row" data-go="tree">我的成长树 <span class="arrow">›</span></div>
             <div class="entry-row" data-go="export">导出为文档 <span class="arrow">›</span></div>
+        </div>
+
+        <!-- 备份 / 还原 / 更新 -->
+        <div class="card" style="margin-top:12px">
+            <div class="field-label" style="margin-bottom:4px">
+                <span class="t" style="font-size:14px">备份与还原</span>
+                <span class="h">换手机前一定先备份</span>
+            </div>
+            <div class="backup-actions">
+                <button class="backup-btn primary" id="backupBtn">
+                    <span class="backup-icon">↓</span>
+                    <span class="backup-text">
+                        <b>一键备份</b>
+                        <em>导出全部记录为文件</em>
+                    </span>
+                </button>
+                <button class="backup-btn" id="restoreBtn">
+                    <span class="backup-icon">↑</span>
+                    <span class="backup-text">
+                        <b>一键还原</b>
+                        <em>从备份文件恢复</em>
+                    </span>
+                </button>
+            </div>
+            <input type="file" id="restoreInput" accept=".json,application/json" style="display:none">
+            <div class="backup-meta" id="backupMeta"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+            <div class="switch-row">
+                <div>
+                    <div style="font-size:14px;font-weight:700">检查更新</div>
+                    <div style="margin-top:3px;font-size:11px;color:var(--c-ink-2)" id="updateStatus">当前版本 v3</div>
+                </div>
+                <button class="mini-btn" id="checkUpdateBtn">检查</button>
+            </div>
         </div>
 
         <div class="card" style="margin-top:12px;padding-top:6px;padding-bottom:6px">
@@ -1871,6 +2208,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         exportRange: 'all',
         actionsDraft: [],
         history: [],
+        tipPeek: false,      // 临时显示小费（点「显示」按钮）
     };
 
     const $ = function (id) { return document.getElementById(id); };
@@ -1895,6 +2233,21 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
     }
 
+    function formatBackupTime(iso) {
+        if (!iso) { return '还没备份过'; }
+        try {
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) { return '还没备份过'; }
+            const m = d.getMonth() + 1;
+            const day = d.getDate();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return m + '月' + day + '日 ' + hh + ':' + mm;
+        } catch (e) {
+            return '还没备份过';
+        }
+    }
+
     function buzz(ms) {
         if (navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch (e) { /* 忽略 */ } }
     }
@@ -1903,11 +2256,14 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     function applyTheme(theme) {
         const valid = ['mint', 'cream', 'night', 'pink'];
         const t = valid.indexOf(theme) >= 0 ? theme : 'mint';
-        document.documentElement.className = 'theme-' + t;
-        const animOn = api.getSettings().animOn;
-        if (!animOn) { document.documentElement.classList.add('no-anim'); }
+        const settings = api.getSettings();
+        const cls = ['theme-' + t];
+        if (settings.darkMode) { cls.push('dark'); }
+        if (!settings.animOn) { cls.push('no-anim'); }
+        document.documentElement.className = cls.join(' ');
         try {
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fbf7f0');
+            document.querySelector('meta[name="theme-color"]')
+                .setAttribute('content', settings.darkMode ? '#151a19' : '#fbf7f0');
         } catch (e) { /* 忽略 */ }
     }
 
@@ -2113,7 +2469,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const settings = api.getSettings();
         const price = Number(profile.flowerPrice) || 20;
 
-        $('flowerPriceLabel').textContent = price;
+        $('flowerPriceNote').textContent = '一朵 ¥' + price;
 
         // 动作 chips
         $('actChips').innerHTML = actions.map(function (a) {
@@ -2122,14 +2478,37 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 (on ? '✓ ' : '') + esc(a.text) + '</button>';
         }).join('');
 
-        // 花束与小费
-        $('flowerVal').textContent = f.flowerCount;
+        // 花束与小费：直接输入，只有值不同时才写回，避免打断输入
+        const flowerInput = $('flowerInput');
+        const wantFlower = f.flowerCount ? String(f.flowerCount) : '';
+        if (flowerInput.value !== wantFlower) { flowerInput.value = wantFlower; }
+
         $('flowerMoneyLine').textContent = '合 ¥' + money(f.flowerCount * price);
 
-        const maskTip = settings.hideTip;
-        $('tipAmountVal').textContent = maskTip ? '•••' : f.tipAmount;
-        $('tipAmountVal').classList.toggle('tip-masked', maskTip);
-        $('tipHiddenHint').style.display = maskTip ? 'block' : 'none';
+        const tipInput = $('tipInput');
+        const maskTip = settings.hideTip && !state.tipPeek;
+        if (maskTip) {
+            // 隐藏时用圆点占位，真实值记在 dataset，提交时仍用 state.form
+            if (document.activeElement !== tipInput && tipInput.value !== '•••') {
+                tipInput.value = f.tipAmount ? '•••' : '';
+            }
+        } else {
+            const wantTip = f.tipAmount ? String(f.tipAmount) : '';
+            if (document.activeElement !== tipInput && tipInput.value !== wantTip) {
+                tipInput.value = wantTip;
+            }
+        }
+        $('tipHiddenHint').style.display = settings.hideTip ? 'block' : 'none';
+        // 眼睛按钮：隐藏模式下才需要，提示点一下可以临时看
+        const eyeBtn = $('tipEyeBtn');
+        if (settings.hideTip) {
+            eyeBtn.style.display = 'inline-block';
+            eyeBtn.textContent = state.tipPeek ? '收起' : '查看';
+            eyeBtn.classList.toggle('active', state.tipPeek);
+        } else {
+            eyeBtn.style.display = 'none';
+        }
+        $('tipNote').textContent = settings.tipInIncome ? '计入合计' : '不计入合计';
 
         // 热度
         document.querySelectorAll('#crowdSeg .seg-item').forEach(function (el) {
@@ -2614,6 +2993,12 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         $('animSwitch').classList.toggle('on', settings.animOn);
         $('tipInIncomeSwitch').classList.toggle('on', settings.tipInIncome);
         $('hideTipSwitch').classList.toggle('on', settings.hideTip);
+        $('darkSwitch').classList.toggle('on', settings.darkMode);
+
+        // 备份信息
+        const recs = api.listRecords();
+        const lastBackup = settings.lastBackupAt ? formatBackupTime(settings.lastBackupAt) : '还没备份过';
+        $('backupMeta').textContent = '当前共 ' + recs.length + ' 条记录 · 上次备份：' + lastBackup;
     }
 
     function updateFormula(p) {
@@ -2813,21 +3198,13 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
         if (e.target.closest('[data-back]')) { back(); return; }
 
-        const countBtn = e.target.closest('[data-count]');
-        if (countBtn) {
-            // HTML 上用短名（flower），state.form 里用长名（flowerCount），这里做映射
-            const FIELD_MAP = { flower: 'flowerCount', tipCount: 'tipCount', tipAmount: 'tipAmount' };
-            const shortName = countBtn.dataset.count;
-            const field = FIELD_MAP[shortName] || shortName;
-            const step = Number(countBtn.dataset.step) || 1;
-            let v = Number(state.form[field]) || 0;
-            v += step;
-            if (v < 0) { v = 0; }
-            if (field === 'flowerCount' || field === 'tipCount') { v = Math.min(v, 99); }
-            if (field === 'tipAmount') { v = Math.min(v, 99999); }
-            state.form[field] = v;
-            buzz(6);
-            // 统一由 renderRecord 重绘（含小费打码、金额预览）
+        // 小费「显示/隐藏」切换
+        if (e.target.closest('#tipEyeBtn')) {
+            state.tipPeek = !state.tipPeek;
+            if (state.tipPeek) {
+                // 手动切到显示时，把输入框填回真实值
+                $('tipInput').value = state.form.tipAmount ? String(state.form.tipAmount) : '';
+            }
             renderRecord();
             return;
         }
@@ -2869,6 +3246,37 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     });
 
     // 记录页输入
+    // 送花：直接输朵数，实时算钱
+    $('flowerInput').addEventListener('input', function (e) {
+        let v = parseInt(e.target.value, 10);
+        if (!Number.isFinite(v) || v < 0) { v = 0; }
+        if (v > 999) { v = 999; e.target.value = '999'; }
+        state.form.flowerCount = v;
+        const price = Number(api.getProfile().flowerPrice) || 20;
+        $('flowerMoneyLine').textContent = '合 ¥' + money(v * price);
+        updateLiveHint();
+    });
+
+    // 小费：直接输金额，支持隐藏状态
+    $('tipInput').addEventListener('focus', function (e) {
+        // 隐藏状态下点进来，自动切到显示，否则没法输
+        if (state.tipPeek === false && api.getSettings().hideTip) {
+            state.tipPeek = true;
+            e.target.value = state.form.tipAmount ? String(state.form.tipAmount) : '';
+            $('tipEyeBtn').textContent = '隐藏';
+        }
+    });
+
+    $('tipInput').addEventListener('input', function (e) {
+        // 清掉非数字字符
+        const cleaned = e.target.value.replace(/[^\d]/g, '').slice(0, 6);
+        if (cleaned !== e.target.value) { e.target.value = cleaned; }
+        let v = parseInt(cleaned, 10);
+        if (!Number.isFinite(v) || v < 0) { v = 0; }
+        state.form.tipAmount = v;
+        updateLiveHint();
+    });
+
     $('highlightInput').addEventListener('input', function (e) {
         state.form.highlight = e.target.value;
     });
@@ -2950,6 +3358,55 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         buzz(8);
     });
 
+    // 深色模式
+    $('darkSwitch').addEventListener('click', function () {
+        const cur = api.getSettings().darkMode;
+        api.saveSettings({ darkMode: !cur });
+        applyTheme(api.getProfile().theme);
+        $('darkSwitch').classList.toggle('on', !cur);
+        toast(!cur ? '已切换到深色' : '已切换到浅色');
+        buzz(8);
+    });
+
+    // 检查更新：强制向服务器要新版本
+    $('checkUpdateBtn').addEventListener('click', function () {
+        const status = $('updateStatus');
+        status.textContent = '正在检查…';
+        $('checkUpdateBtn').textContent = '检查中';
+
+        if (!('serviceWorker' in navigator)) {
+            status.textContent = '当前浏览器不支持自动更新';
+            $('checkUpdateBtn').textContent = '检查';
+            return;
+        }
+
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (!reg) {
+                // 没有注册成功，直接重载页面
+                window.location.reload();
+                return;
+            }
+            return reg.update().then(function () {
+                return new Promise(function (resolve) { setTimeout(resolve, 900); });
+            }).then(function () {
+                const waiting = reg.waiting || reg.installing;
+                if (waiting) {
+                    status.textContent = '发现新版本，正在更新…';
+                    // 通知新 SW 立刻接管
+                    if (reg.waiting) { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }
+                    setTimeout(function () { window.location.reload(); }, 1200);
+                } else {
+                    status.textContent = '已是最新版本（' + versionLabel + '）';
+                    $('checkUpdateBtn').textContent = '检查';
+                    toast('已是最新版本');
+                }
+            });
+        }).catch(function () {
+            status.textContent = '检查失败，请稍后再试';
+            $('checkUpdateBtn').textContent = '检查';
+        });
+    });
+
     // 小费是否计入最终收入
     $('tipInIncomeSwitch').addEventListener('click', function () {
         const cur = api.getSettings().tipInIncome;
@@ -2985,6 +3442,9 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     });
 
     /* ================= 完整备份 / 恢复 ================= */
+    const APP_VERSION = 'v3';
+    const versionLabel = '夜唱手记 ' + APP_VERSION;
+
     const BACKUP_KEYS = [
         { key: RECORD_KEY, name: 'records' },
         { key: PROFILE_KEY, name: 'profile' },
@@ -3039,7 +3499,11 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             return;
         }
         downloadText(buildBackup(), '夜唱手记-备份-' + today() + '.json');
-        toast('已导出 ' + count + ' 条记录');
+        // 记下备份时间，设置页显示「上次备份」
+        api.saveSettings({ lastBackupAt: new Date().toISOString() });
+        toast('已备份 ' + count + ' 条记录');
+        buzz(10);
+        renderSettings();
     });
 
     $('restoreBtn').addEventListener('click', function () {
