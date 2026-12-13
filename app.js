@@ -10,6 +10,8 @@ const SETTINGS_KEY = 'yechang_settings_v1';
 const DEFAULT_PROFILE = {
     stageName: '',
     baseSalary: 14000,
+    // 一朵花多少钱（营业额 = 花束数 × 单价）
+    flowerPrice: 20,
     threshold: 30000,
     lowRate: 20,
     tier2: 50000,
@@ -123,22 +125,29 @@ function breakdownOf(amount, profile) {
     return rows;
 }
 
-function monthSummary(records, month, profile) {
+function monthSummary(records, month, profile, settings) {
     const list = (records || [])
         .filter(function (item) { return monthOf(item.date) === month; })
         .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
 
     const threshold = toNumber(profile && profile.threshold) || 30000;
     const base = toNumber(profile && profile.baseSalary);
+    const price = toNumber(profile && profile.flowerPrice) || 20;
+    // 默认把小费算进最终到手；设置里可关掉，改由小费单列
+    const tipInIncome = !settings || settings.tipInIncome !== false;
 
     let cumulative = 0;
     let tips = 0;
     let flowers = 0;
 
     list.forEach(function (item) {
-        cumulative += toNumber(item.revenue);
+        // 营业额优先用「花束数 × 单价」重算，保证改单价后历史数据也一致；
+        // 若该条没有花束数但有手工填的 revenue，则退回用它
+        const count = toNumber(item.flowerCount);
+        const revenue = count > 0 ? count * price : toNumber(item.revenue);
+        cumulative += revenue;
         tips += toNumber(item.tipAmount);
-        flowers += toNumber(item.flowerCount);
+        flowers += count;
     });
 
     const commission = commissionByTiers(cumulative, profile);
@@ -168,9 +177,12 @@ function monthSummary(records, month, profile) {
         revenue: round2(cumulative),
         commission: round2(commission),
         tips: round2(tips),
+        tipsIncluded: tipInIncome,
+        tipInIncome: tipInIncome,
         flowers: flowers,
+        flowerPrice: price,
         base: base,
-        total: round2(base + commission + tips),
+        total: round2(base + commission + (tipInIncome ? tips : 0)),
         threshold: threshold,
         overThreshold: cumulative > threshold,
         remainToThreshold: round2(Math.max(0, threshold - cumulative)),
@@ -425,7 +437,14 @@ const api = {
         if (saved && Array.isArray(saved.actions) && saved.actions.length) {
             actions = saved.actions;
         }
-        return { actions: actions, animOn: !saved || saved.animOn !== false };
+        return {
+            actions: actions,
+            animOn: !saved || saved.animOn !== false,
+            // 小费默认计入最终到手；用户可在设置里关掉
+            tipInIncome: !saved || saved.tipInIncome !== false,
+            // 输入小费时是否隐藏数字（隐私）
+            hideTip: !!(saved && saved.hideTip === true),
+        };
     },
     saveSettings(patch) {
         const cur = api.getSettings();

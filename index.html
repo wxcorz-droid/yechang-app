@@ -483,6 +483,75 @@ body:not(.tabbar-on) .screen {
     font-size: 11.5px; line-height: 1.55; color: var(--c-main-deep);
 }
 
+/* 记录页：花束金额小字 */
+.flower-money-line {
+    margin: -4px 0 8px;
+    padding-left: 2px;
+    font-size: 11.5px;
+    color: var(--c-main-deep);
+    font-weight: 600;
+}
+
+/* 记录页：收入预览 */
+.income-preview {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--c-soft);
+}
+.income-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 0;
+    font-size: 13px;
+}
+.income-row .income-k { color: var(--c-ink-2); }
+.income-row .income-v { font-weight: 700; color: var(--c-ink); }
+.income-row.total {
+    margin-top: 6px; padding-top: 10px;
+    border-top: 1px solid rgba(47,58,54,.08);
+    font-size: 14px;
+}
+.income-row.total .income-v { font-size: 20px; color: var(--c-main-deep); }
+
+/* 记录页：日期选择 */
+.date-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.72);
+    border: 1px solid rgba(255,255,255,.9);
+}
+.date-picker-label { font-size: 12px; color: var(--c-ink-2); flex-shrink: 0; }
+.date-picker-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--c-ink);
+    outline: none;
+    font-family: inherit;
+}
+.date-picker-today {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--c-soft);
+    color: var(--c-main-deep);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* 小费隐藏时只显示乱码 */
+.tip-masked {
+    font-family: ui-monospace, monospace;
+    letter-spacing: 1.5px;
+    color: var(--c-ink-2) !important;
+}
+
 .text-area {
     width: 100%; min-height: 56px;
     padding: 12px 14px;
@@ -858,6 +927,19 @@ body:not(.tabbar-on) .screen {
 .detail-line .dk { width: 54px; color: var(--c-ink-2); flex-shrink: 0; }
 .detail-line .dv { flex: 1; color: var(--c-ink); }
 
+.day-edit-btn {
+    width: 100%;
+    margin-top: 11px;
+    padding: 10px 0;
+    border-radius: 12px;
+    background: var(--c-soft);
+    color: var(--c-main-deep);
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform .14s ease;
+}
+.day-edit-btn:active { transform: scale(.97); }
+
 /* ===== 设置 ===== */
 .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
 .theme-item {
@@ -1200,6 +1282,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         <div id="recentArea"></div>
 
         <div class="bottom-links rise rise-4">
+            <span id="backfillLink">补记往日</span>
+            <span class="sep">·</span>
             <span data-go="review">复盘</span>
             <span class="sep">·</span>
             <span data-go="settings">设置</span>
@@ -1224,6 +1308,13 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             </div>
         </div>
 
+        <!-- 补记往日 -->
+        <div class="date-picker-row">
+            <span class="date-picker-label">不是今晚？</span>
+            <input type="date" id="recordDatePicker" class="date-picker-input">
+            <button class="date-picker-today" id="backToToday">回到今天</button>
+        </div>
+
         <div class="card field-block">
             <div class="field-label">
                 <span class="t">今晚做了什么</span>
@@ -1238,29 +1329,23 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 <span class="h">送花与小费是最直接的信号</span>
             </div>
             <div class="counter-row">
-                <span class="counter-label">送花束数</span>
+                <span class="counter-label">送了 <b id="flowerPriceLabel" style="color:var(--c-main-deep)">20</b> 元的花</span>
                 <div class="counter-ctl">
                     <button class="counter-btn" data-count="flower" data-step="-1">−</button>
                     <span class="counter-val" id="flowerVal">0</span>
                     <button class="counter-btn" data-count="flower" data-step="1">+</button>
                 </div>
             </div>
+            <div class="flower-money-line" id="flowerMoneyLine">合 ¥0</div>
             <div class="counter-row">
-                <span class="counter-label">小费笔数</span>
-                <div class="counter-ctl">
-                    <button class="counter-btn" data-count="tipCount" data-step="-1">−</button>
-                    <span class="counter-val" id="tipCountVal">0</span>
-                    <button class="counter-btn" data-count="tipCount" data-step="1">+</button>
-                </div>
-            </div>
-            <div class="counter-row">
-                <span class="counter-label">小费金额</span>
+                <span class="counter-label">小费</span>
                 <div class="counter-ctl">
                     <button class="counter-btn" data-count="tipAmount" data-step="-50">−</button>
                     <span class="counter-val" id="tipAmountVal">0</span>
                     <button class="counter-btn" data-count="tipAmount" data-step="50">+</button>
                 </div>
             </div>
+            <div class="flower-money-line" id="tipHiddenHint" style="display:none">小费数字已隐藏</div>
         </div>
 
         <div class="card field-block">
@@ -1291,12 +1376,22 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
         <div class="card field-block">
             <div class="field-label">
-                <span class="t">今晚的花（打赏）</span>
-                <span class="h">不算小费</span>
+                <span class="t">今晚的收入</span>
+                <span class="h">按花束自动算</span>
             </div>
-            <div class="input-line">
-                <span class="cur">¥</span>
-                <input type="number" inputmode="decimal" id="revenueInput" placeholder="今晚提交的花钱数" min="0" step="10">
+            <div class="income-preview" id="incomePreview">
+                <div class="income-row">
+                    <span class="income-k">花束收入</span>
+                    <span class="income-v" id="incomeFlower">¥0</span>
+                </div>
+                <div class="income-row" id="incomeTipRow">
+                    <span class="income-k">小费</span>
+                    <span class="income-v" id="incomeTip">¥0</span>
+                </div>
+                <div class="income-row total" id="incomeTotalRow">
+                    <span class="income-k">今晚合计</span>
+                    <span class="income-v" id="incomeTotal">¥0</span>
+                </div>
             </div>
             <div class="live-hint" id="liveHint" style="display:none"></div>
         </div>
@@ -1564,6 +1659,12 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             <div class="tier-title">底薪（元 / 月）</div>
             <input class="rate-input" type="number" inputmode="numeric" id="inBaseSalary" placeholder="14000">
 
+            <div class="tier-title">一朵花多少钱</div>
+            <input class="rate-input" type="number" inputmode="numeric" id="inFlowerPrice" placeholder="20">
+            <div class="formula-preview" style="margin-top:8px">
+                营业额 = 花束数 × 单价。改这里，以前的记录也会按新单价重算。
+            </div>
+
             <div class="tier-title">提成阶梯（分段累进）</div>
             <div class="rate-row">
                 <div class="rate-item">
@@ -1613,6 +1714,31 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             <div style="display:flex;gap:9px;margin-top:12px">
                 <button class="mini-btn ghost" id="addActionBtn">+ 加一个</button>
                 <button class="mini-btn" id="saveActionsBtn">保存清单</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+            <div class="field-label" style="margin-bottom:4px">
+                <span class="t" style="font-size:14px">小费</span>
+                <span class="h">怎么算、怎么看</span>
+            </div>
+            <div class="switch-row">
+                <div style="padding-right:12px">
+                    <div style="font-size:14px;font-weight:700">计入最终收入</div>
+                    <div style="margin-top:3px;font-size:11px;line-height:1.5;color:var(--c-ink-2)">
+                        关掉后，小费不计入月度合计，单独记录查看
+                    </div>
+                </div>
+                <button class="switch" id="tipInIncomeSwitch"></button>
+            </div>
+            <div class="switch-row" style="margin-top:8px;padding-top:12px;border-top:1px solid rgba(47,58,54,.06)">
+                <div style="padding-right:12px">
+                    <div style="font-size:14px;font-weight:700">隐藏小费数字</div>
+                    <div style="margin-top:3px;font-size:11px;line-height:1.5;color:var(--c-ink-2)">
+                        记录时和别人看屏幕时，小费显示成 •••
+                    </div>
+                </div>
+                <button class="switch" id="hideTipSwitch"></button>
             </div>
         </div>
 
@@ -1853,9 +1979,10 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
     function renderHome() {
         const profile = api.getProfile();
+        const settings = api.getSettings();
         const records = api.listRecords();
         const date = today();
-        const month = monthSummary(records, monthOf(date), profile);
+        const month = monthSummary(records, monthOf(date), profile, settings);
 
         $('homeGreeting').textContent = greetingText();
         $('homeDate').textContent = date.slice(5).replace('-', ' / ');
@@ -1878,7 +2005,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
         $('msDays').textContent = month.days;
         $('msFlowers').textContent = month.flowers;
-        $('msTips').textContent = month.tips;
+        // 隐藏小费时首页也打码
+        $('msTips').textContent = settings.hideTip ? '•••' : month.tips;
 
         $('progMonth').textContent = date.slice(0, 4) + ' 年 ' + date.slice(5, 7) + ' 月';
         $('progAmount').textContent = '¥' + money(month.revenue);
@@ -1972,10 +2100,20 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const d = state.recordDate || today();
         $('recDate').textContent = Number(d.slice(5, 7)) + ' 月 ' + Number(d.slice(8)) + ' 日';
         const isToday = d === today();
-        $('recDateSub').textContent = weekdayText(d) + (isToday ? ' · 今天' : '');
+        $('recDateSub').textContent = weekdayText(d) + (isToday ? ' · 今天' : ' · 补记');
+
+        // 修改历史记录时，顶部给出明确提示
+        const editingOld = !isToday;
+        const backBtn = document.querySelector('#screen-record .page-title');
+        if (backBtn) { backBtn.textContent = editingOld ? '修改记录' : '记录今晚'; }
 
         const actions = state.actionsDraft;
         const f = state.form;
+        const profile = api.getProfile();
+        const settings = api.getSettings();
+        const price = Number(profile.flowerPrice) || 20;
+
+        $('flowerPriceLabel').textContent = price;
 
         // 动作 chips
         $('actChips').innerHTML = actions.map(function (a) {
@@ -1984,10 +2122,14 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 (on ? '✓ ' : '') + esc(a.text) + '</button>';
         }).join('');
 
-        // 计数器
+        // 花束与小费
         $('flowerVal').textContent = f.flowerCount;
-        $('tipCountVal').textContent = f.tipCount;
-        $('tipAmountVal').textContent = f.tipAmount;
+        $('flowerMoneyLine').textContent = '合 ¥' + money(f.flowerCount * price);
+
+        const maskTip = settings.hideTip;
+        $('tipAmountVal').textContent = maskTip ? '•••' : f.tipAmount;
+        $('tipAmountVal').classList.toggle('tip-masked', maskTip);
+        $('tipHiddenHint').style.display = maskTip ? 'block' : 'none';
 
         // 热度
         document.querySelectorAll('#crowdSeg .seg-item').forEach(function (el) {
@@ -2001,9 +2143,14 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const hints = { 1: '不太好', 2: '一般', 3: '还不错', 4: '特别好' };
         $('scoreHint').textContent = hints[f.score] || '';
 
-        $('revenueInput').value = f.revenue;
         $('highlightInput').value = f.highlight;
         $('nextActionInput').value = f.nextAction;
+
+        // 日期选择器：日期上限为今天（不能记未来）
+        const picker = $('recordDatePicker');
+        picker.value = d;
+        picker.max = today();
+        $('backToToday').style.display = isToday ? 'none' : 'inline-block';
 
         updateRing();
         updateLiveHint();
@@ -2019,14 +2166,31 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     }
 
     function updateLiveHint() {
-        const revenue = Number(state.form.revenue) || 0;
         const profile = api.getProfile();
+        const settings = api.getSettings();
+        const price = Number(profile.flowerPrice) || 20;
+        const flowerMoney = (Number(state.form.flowerCount) || 0) * price;
+        const tip = Number(state.form.tipAmount) || 0;
+        const tipIn = settings.tipInIncome;
+
+        // 收入预览三行
+        $('incomeFlower').textContent = '¥' + money(flowerMoney);
+        $('incomeTip').textContent = settings.hideTip ? '•••' : ('¥' + money(tip));
+        $('incomeTip').classList.toggle('tip-masked', settings.hideTip);
+        $('incomeTotal').textContent = '¥' + money(flowerMoney + (tipIn ? tip : 0));
+
+        // 小费不计入时，把这一行标灰并加说明
+        $('incomeTipRow').style.opacity = tipIn ? '1' : '.6';
+        $('incomeTipRow').querySelector('.income-k').textContent = tipIn ? '小费' : '小费（不计入）';
+
         const el = $('liveHint');
-        if (revenue <= 0) { el.style.display = 'none'; return; }
-        const commission = commissionByTiers(revenue, profile);
-        const rate = revenue > 0 ? Math.round((commission / revenue) * 1000) / 10 : 0;
+        if (flowerMoney <= 0) { el.style.display = 'none'; return; }
+
+        // 这一晚如果单独套阶梯，大概拿多少提成（仅供参考，月度按累计算）
+        const commission = commissionByTiers(flowerMoney, profile);
         el.style.display = 'block';
-        el.textContent = '这一晚提成约 ¥' + money(commission) + ' · 折合 ' + rate + '% · 合计 ¥' + money(commission + (Number(state.form.tipAmount) || 0));
+        el.textContent = '按单晚算，花束提成约 ¥' + money(commission) +
+            '（月度提成按累计额计算，会更划算）';
     }
 
     function toggleAction(key) {
@@ -2045,17 +2209,23 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const d = state.recordDate;
         if (!d) { toast('日期丢失，请重新打开'); return; }
 
-        const revenue = Number(f.revenue) || 0;
+        const profile = api.getProfile();
+        const price = Number(profile.flowerPrice) || 20;
+        const flowerCount = Number(f.flowerCount) || 0;
+        // 营业额由花束数推算，不再手填
+        const revenue = flowerCount * price;
+
         const record = {
             date: d,
             actions: f.actions.slice(),
             actionCount: f.actions.length,
-            flowerCount: Number(f.flowerCount) || 0,
+            flowerCount: flowerCount,
             tipCount: Number(f.tipCount) || 0,
             tipAmount: Number(f.tipAmount) || 0,
             crowd: Number(f.crowd) || 0,
             score: Number(f.score) || 0,
             revenue: revenue,
+            flowerPrice: price,
             highlight: String(f.highlight || '').trim(),
             nextAction: String(f.nextAction || '').trim(),
             note: String(f.highlight || '').trim(),
@@ -2063,17 +2233,18 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             updatedAt: Date.now(),
         };
 
+        const isEdit = !!api.getByDate(d);
         api.saveRecord(record);
         buzz(14);
 
         const kind = fruitKindOf(record);
-        showCheer(kind, record);
+        showCheer(kind, record, isEdit);
     }
 
-    function showCheer(kind, record) {
+    function showCheer(kind, record, isEdit) {
         const tree = buildTree(api.listRecords());
         $('cheerFruit').className = 'cheer-fruit kind-' + kind;
-        $('cheerTitle').textContent = '树上多了一颗果实';
+        $('cheerTitle').textContent = isEdit ? '记录已更新' : '树上多了一颗果实';
         const parts = [];
         if (record.flowerCount > 0) { parts.push('收到 ' + record.flowerCount + ' 束花'); }
         if (record.revenue > 0) { parts.push('今晚花 ¥' + money(record.revenue)); }
@@ -2153,7 +2324,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     function renderCalculator() {
         const profile = api.getProfile();
         const records = api.listRecords();
-        const month = monthSummary(records, monthOf(today()), profile);
+        const month = monthSummary(records, monthOf(today()), profile, api.getSettings());
         const amount = Number(state.calcInput) || 0;
 
         $('calcFillBtn').textContent = '填入本月 ¥' + money(month.revenue);
@@ -2211,7 +2382,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         $('calcNote').textContent = '分段累进：' + money(t[0].upTo) + ' 以内 ' + (t[0].rate * 100) + '%，' +
             money(t[0].upTo) + '–' + money(t[1].upTo) + ' ' + (t[1].rate * 100) + '%，' +
             money(t[1].upTo) + '–' + money(t[2].upTo) + ' ' + (t[2].rate * 100) + '%，' +
-            money(t[2].upTo) + ' 以上 ' + (t[3].rate * 100) + '%。只算花（打赏），不含小费。';
+            money(t[2].upTo) + ' 以上 ' + (t[3].rate * 100) + '%。' +
+            '这里算的是花（打赏），一朵 ¥' + money(profile.flowerPrice) + '；小费单独算。';
     }
 
     function calcPress(key) {
@@ -2233,7 +2405,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     function renderTrend() {
         const records = api.listRecords();
         const profile = api.getProfile();
-        const month = monthSummary(records, monthOf(today()), profile);
+        const month = monthSummary(records, monthOf(today()), profile, api.getSettings());
 
         $('trendSub').textContent = today().slice(0, 4) + ' 年 ' + Number(today().slice(5, 7)) + ' 月 · 已记录 ' + month.days + ' 场';
         $('sumRevenue').textContent = '¥' + money(month.revenue);
@@ -2315,6 +2487,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     /* ================= 复盘 ================= */
     function renderReview() {
         const records = api.listRecords();
+        const maskTip = api.getSettings().hideTip;
         const asc = records.slice();
         const cutoff = new Date();
         cutoff.setDate(cutoff.getDate() - 14);
@@ -2369,17 +2542,26 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 '</div>' +
                 '<div class="day-detail">' +
                 '<div class="detail-line"><span class="dk">动作</span><span class="dv">' + (actions.length ? actions.length + ' 个' : '没记') + '</span></div>' +
-                '<div class="detail-line"><span class="dk">花 / 小费</span><span class="dv">' + (Number(r.flowerCount) || 0) + ' 束 / ¥' + money(r.tipAmount) + '</span></div>' +
+                '<div class="detail-line"><span class="dk">花 / 小费</span><span class="dv">' + (Number(r.flowerCount) || 0) + ' 束 / ' + (maskTip ? '•••' : ('¥' + money(r.tipAmount))) + '</span></div>' +
                 '<div class="detail-line"><span class="dk">营业额</span><span class="dv">¥' + money(r.revenue) + '</span></div>' +
                 (r.highlight ? '<div class="detail-line"><span class="dk">最亮的</span><span class="dv">' + esc(r.highlight) + '</span></div>' : '') +
                 (r.nextAction ? '<div class="detail-line"><span class="dk">想改的</span><span class="dv">' + esc(r.nextAction) + '</span></div>' : '') +
+                '<button class="day-edit-btn" data-edit="' + esc(r.date) + '">修改这一天的记录</button>' +
                 '</div>' +
                 '</div>';
         }).join('');
 
-        $('dayList').querySelectorAll('.day-row').forEach(function (row) {
-            row.querySelector('.day-head').addEventListener('click', function () {
-                row.classList.toggle('open');
+        $('dayList').querySelectorAll('.day-head').forEach(function (head) {
+            head.addEventListener('click', function () {
+                head.parentElement.classList.toggle('open');
+            });
+        });
+
+        // 修改历史记录
+        $('dayList').querySelectorAll('[data-edit]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                openRecord(btn.dataset.edit);
             });
         });
     }
@@ -2415,6 +2597,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         });
 
         $('inBaseSalary').value = profile.baseSalary;
+        $('inFlowerPrice').value = profile.flowerPrice;
         $('inThreshold').value = profile.threshold;
         $('inLowRate').value = profile.lowRate;
         $('inTier2').value = profile.tier2;
@@ -2429,14 +2612,19 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         renderActionEditor();
 
         $('animSwitch').classList.toggle('on', settings.animOn);
+        $('tipInIncomeSwitch').classList.toggle('on', settings.tipInIncome);
+        $('hideTipSwitch').classList.toggle('on', settings.hideTip);
     }
 
     function updateFormula(p) {
-        const tier1 = 30000;
-        const earn = Math.round(tier1 * (p.lowRate / 100) + (p.tier2 - p.threshold) * (p.tier2Rate / 100));
-        $('formulaPreview').textContent = '例：营业额 ' + money(p.tier2) + ' = ' +
-            money(p.threshold) + '×' + p.lowRate + '% + ' +
-            money(p.tier2 - p.threshold) + '×' + p.tier2Rate + '% = ¥' + money(earn);
+        // 用第二档上限做例子，说明分段累进怎么算
+        const lower = p.threshold;
+        const upper = p.tier2;
+        const earn = Math.round(lower * (p.lowRate / 100) + (upper - lower) * (p.tier2Rate / 100));
+        $('formulaPreview').textContent = '例：花收到 ' + money(upper) + ' 元 = ' +
+            money(lower) + '×' + p.lowRate + '% + ' +
+            money(upper - lower) + '×' + p.tier2Rate + '% = 提成 ¥' + money(earn) +
+            '（' + money(upper) + ' 元约等于 ' + Math.round(upper / (Number(p.flowerPrice) || 20)) + ' 朵花）';
     }
 
     function renderActionEditor() {
@@ -2471,6 +2659,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         };
         const patch = {
             baseSalary: num('inBaseSalary', 14000),
+            flowerPrice: num('inFlowerPrice', 20),
             threshold: num('inThreshold', 30000),
             lowRate: num('inLowRate', 20),
             tier2: num('inTier2', 50000),
@@ -2515,24 +2704,34 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         const profile = api.getProfile();
         const settings = api.getSettings();
         const label = range === 'week' ? '近 7 天' : range === 'month' ? '本月' : '全部';
+        const price = Number(profile.flowerPrice) || 20;
+        const tipIn = settings.tipInIncome;
+        const hideTip = settings.hideTip;
 
         if (!list.length) { return '（' + label + '还没有记录）'; }
 
-        const total = list.reduce(function (s, r) { return s + (Number(r.revenue) || 0); }, 0);
+        // 营业额一律按花束数 × 单价重算，保证与设置一致
+        const calcRevenue = function (r) {
+            const count = Number(r.flowerCount) || 0;
+            return count > 0 ? count * price : (Number(r.revenue) || 0);
+        };
+
+        const total = list.reduce(function (s, r) { return s + calcRevenue(r); }, 0);
         const tips = list.reduce(function (s, r) { return s + (Number(r.tipAmount) || 0); }, 0);
         const flowers = list.reduce(function (s, r) { return s + (Number(r.flowerCount) || 0); }, 0);
         const commission = commissionByTiers(total, profile);
+        const tipText = hideTip ? '•••' : ('¥' + money(tips));
 
         const lines = [];
         lines.push('夜唱手记 · ' + label + '记录');
         lines.push('导出时间：' + today());
         lines.push('------------------------------');
         lines.push('场次：' + list.length);
+        lines.push('花束：' + flowers + ' 束（一朵 ¥' + money(price) + '）');
         lines.push('花（打赏）合计：¥' + money(total));
         lines.push('提成：¥' + money(commission));
-        lines.push('小费：¥' + money(tips));
-        lines.push('含底薪合计：¥' + money((Number(profile.baseSalary) || 0) + commission + tips));
-        lines.push('花束：' + flowers + ' 束');
+        lines.push('小费：' + tipText + (tipIn ? '' : '（不计入合计）'));
+        lines.push('含底薪合计：¥' + money((Number(profile.baseSalary) || 0) + commission + (tipIn ? tips : 0)));
         lines.push('------------------------------');
         lines.push('');
 
@@ -2544,8 +2743,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             });
             lines.push(r.date + '  ' + weekdayText(r.date));
             lines.push('  动作：' + (names.length ? names.join('、') : '未记录'));
-            lines.push('  花：' + (Number(r.flowerCount) || 0) + ' 束 ｜ 小费：¥' + money(r.tipAmount));
-            lines.push('  营业额：¥' + money(r.revenue));
+            lines.push('  花：' + (Number(r.flowerCount) || 0) + ' 束 ｜ 小费：' + (hideTip ? '•••' : ('¥' + money(r.tipAmount))));
+            lines.push('  营业额：¥' + money(calcRevenue(r)));
             if (r.highlight) { lines.push('  最亮的瞬间：' + r.highlight); }
             if (r.nextAction) { lines.push('  明天要改的：' + r.nextAction); }
             lines.push('');
@@ -2628,10 +2827,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             if (field === 'tipAmount') { v = Math.min(v, 99999); }
             state.form[field] = v;
             buzz(6);
-            $('flowerVal').textContent = state.form.flowerCount;
-            $('tipCountVal').textContent = state.form.tipCount;
-            $('tipAmountVal').textContent = state.form.tipAmount;
-            updateLiveHint();
+            // 统一由 renderRecord 重绘（含小费打码、金额预览）
+            renderRecord();
             return;
         }
 
@@ -2672,15 +2869,40 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     });
 
     // 记录页输入
-    $('revenueInput').addEventListener('input', function (e) {
-        state.form.revenue = e.target.value;
-        updateLiveHint();
-    });
     $('highlightInput').addEventListener('input', function (e) {
         state.form.highlight = e.target.value;
     });
     $('nextActionInput').addEventListener('input', function (e) {
         state.form.nextAction = e.target.value;
+    });
+
+    // 切换记录日期（补记往日 / 回到今天）
+    $('recordDatePicker').addEventListener('change', function (e) {
+        const picked = e.target.value;
+        if (!picked) { return; }
+        if (picked > today()) {
+            toast('不能记录未来的日期');
+            e.target.value = today();
+            return;
+        }
+        openRecord(picked);
+    });
+
+    $('backToToday').addEventListener('click', function () {
+        openRecord(today());
+    });
+
+    // 首页「补记往日」：直接进入记录页并展开日期选择
+    $('backfillLink').addEventListener('click', function () {
+        openRecord(today());
+        setTimeout(function () {
+            const picker = $('recordDatePicker');
+            if (picker && picker.showPicker) {
+                try { picker.showPicker(); } catch (e) { picker.focus(); }
+            } else if (picker) {
+                picker.focus();
+            }
+        }, 350);
     });
 
     $('saveBtn').addEventListener('click', saveCurrentRecord);
@@ -2694,7 +2916,7 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
     });
 
     $('calcFillBtn').addEventListener('click', function () {
-        const month = monthSummary(api.listRecords(), monthOf(today()), api.getProfile());
+        const month = monthSummary(api.listRecords(), monthOf(today()), api.getProfile(), api.getSettings());
         state.calcInput = String(Math.round(month.revenue) || 0);
         renderCalculator();
         buzz(8);
@@ -2725,6 +2947,24 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         api.saveSettings({ animOn: !cur });
         document.documentElement.classList.toggle('no-anim', cur);
         $('animSwitch').classList.toggle('on', !cur);
+        buzz(8);
+    });
+
+    // 小费是否计入最终收入
+    $('tipInIncomeSwitch').addEventListener('click', function () {
+        const cur = api.getSettings().tipInIncome;
+        api.saveSettings({ tipInIncome: !cur });
+        $('tipInIncomeSwitch').classList.toggle('on', !cur);
+        toast(!cur ? '小费将计入合计' : '小费不再计入合计');
+        buzz(8);
+    });
+
+    // 隐藏小费数字
+    $('hideTipSwitch').addEventListener('click', function () {
+        const cur = api.getSettings().hideTip;
+        api.saveSettings({ hideTip: !cur });
+        $('hideTipSwitch').classList.toggle('on', !cur);
+        toast(!cur ? '小费数字已隐藏' : '小费数字可见');
         buzz(8);
     });
 
