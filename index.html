@@ -1432,6 +1432,14 @@ html.dark .eye-btn.peek { color: #121716; }
     border: 1.5px solid transparent;
     text-align: left;
     transition: transform .14s ease, border-color .16s ease;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+/* label 版按钮需要重置浏览器默认样式 */
+.label-btn {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
 }
 .backup-btn.primary {
     background: rgba(127,191,168,.2);
@@ -2274,15 +2282,17 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                         <em>导出全部记录为文件</em>
                     </span>
                 </button>
-                <button class="backup-btn" id="restoreBtn">
+
+                <!-- 用 label[for] 原生触发文件选择，iOS 上最可靠 -->
+                <label class="backup-btn label-btn" for="restoreInput" id="restoreBtn">
                     <span class="backup-icon">↑</span>
                     <span class="backup-text">
                         <b>一键还原</b>
                         <em>从备份文件恢复</em>
                     </span>
-                </button>
+                </label>
             </div>
-            <input type="file" id="restoreInput" accept=".json,application/json" style="display:none">
+            <input type="file" id="restoreInput" accept=".json,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
             <div class="backup-meta" id="backupMeta"></div>
         </div>
 
@@ -2333,18 +2343,6 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         <div style="display:flex;gap:9px;margin-top:14px">
             <button class="mini-btn" style="flex:1;padding:14px 0" id="copyBtn">复制文本</button>
             <button class="mini-btn ghost" style="flex:1;padding:14px 0" id="downloadBtn">存为文件</button>
-        </div>
-
-        <div class="card" style="margin-top:12px">
-            <div class="section-title">完整备份</div>
-            <div style="margin-top:7px;font-size:11.5px;line-height:1.65;color:var(--c-ink-2)">
-                换手机、清缓存前，先用这里备份。导出的文件包含所有记录和你的设置。
-            </div>
-            <div style="display:flex;gap:9px;margin-top:12px">
-                <button class="mini-btn" style="flex:1;padding:13px 0" id="backupBtn">导出备份</button>
-                <button class="mini-btn ghost" style="flex:1;padding:13px 0" id="restoreBtn">导入恢复</button>
-            </div>
-            <input type="file" id="restoreInput" accept=".json,application/json" style="display:none">
         </div>
 
         <div class="calc-note" style="margin-top:14px">
@@ -2507,6 +2505,19 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         if (target === 'settings') { renderSettings(); }
         if (target === 'export') { renderExport(); }
         if (target === 'record') { renderRecord(); }
+    }
+
+    // 按当前所在页面重新渲染（数据变动后调用）
+    function refreshCurrentScreen() {
+        const cur = state.screen;
+        if (cur === 'home') { renderHome(); }
+        else if (cur === 'tree') { renderTree(); }
+        else if (cur === 'calculator') { renderCalculator(); }
+        else if (cur === 'trend') { renderTrend(); }
+        else if (cur === 'review') { renderReview(); }
+        else if (cur === 'settings') { renderSettings(); }
+        else if (cur === 'export') { renderExport(); }
+        else if (cur === 'record') { renderRecord(); }
     }
 
     function back() {
@@ -3877,22 +3888,44 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         return JSON.stringify(payload, null, 2);
     }
 
-    function restoreBackup(text) {
+    // 第一步：解析并校验备份文件，不写入任何数据
+    function parseBackup(text) {
+        // 去掉可能存在的 BOM
+        const clean = String(text || '').replace(/^\uFEFF/, '').trim();
+        if (!clean) {
+            return { ok: false, message: '文件是空的' };
+        }
+
         let payload;
         try {
-            payload = JSON.parse(text);
+            payload = JSON.parse(clean);
         } catch (e) {
             return { ok: false, message: '文件格式不对，不是有效的备份' };
         }
+
         if (!payload || payload.app !== '夜唱手记' || !payload.data) {
             return { ok: false, message: '这不是「夜唱手记」的备份文件' };
         }
 
+        // 数一下备份里有多少条记录
+        const recs = payload.data.records;
+        const count = Array.isArray(recs) ? recs.length : 0;
+
+        return { ok: true, data: payload.data, count: count };
+    }
+
+    // 第二步：确认后才真正写入
+    function applyBackup(data) {
         let restored = 0;
+        let recordCount = 0;
+
         BACKUP_KEYS.forEach(function (item) {
-            const value = payload.data[item.name];
+            const value = data[item.name];
             if (value === null || value === undefined) { return; }
-            if (item.name === 'records' && !Array.isArray(value)) { return; }
+            if (item.name === 'records') {
+                if (!Array.isArray(value)) { return; }
+                recordCount = value.length;
+            }
             store.write(item.key, value);
             restored += 1;
         });
@@ -3901,8 +3934,14 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             return { ok: false, message: '备份里没有可用数据' };
         }
 
-        const records = api.listRecords();
-        return { ok: true, message: '已恢复 ' + records.length + ' 条记录', count: records.length };
+        return { ok: true, count: recordCount };
+    }
+
+    // 兼容旧调用
+    function restoreBackup(text) {
+        const parsed = parseBackup(text);
+        if (!parsed.ok) { return parsed; }
+        return applyBackup(parsed.data);
     }
 
     $('backupBtn').addEventListener('click', function () {
@@ -3919,9 +3958,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         renderSettings();
     });
 
-    $('restoreBtn').addEventListener('click', function () {
-        $('restoreInput').click();
-    });
+    // 还原按钮是 <label for="restoreInput">，点它由浏览器原生唤起文件选择
+    // 不再用 JS 调 .click()——iOS Safari（尤其 PWA 模式）会拦截脚本触发的文件选择
 
     $('restoreInput').addEventListener('change', function (e) {
         const file = e.target.files && e.target.files[0];
@@ -3929,28 +3967,39 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
         const reader = new FileReader();
         reader.onload = function () {
-            const result = restoreBackup(String(reader.result || ''));
+            const text = String(reader.result || '');
+
+            // 第一步：只解析和校验，不写数据
+            const parsed = parseBackup(text);
+            if (!parsed.ok) {
+                toast(parsed.message);
+                e.target.value = '';
+                return;
+            }
+
+            // 第二步：告诉用户会覆盖多少，得到确认才写
+            const currentCount = api.listRecords().length;
+            const msg = parsed.count > 0
+                ? '备份里有 ' + parsed.count + ' 条记录。\n恢复后会覆盖当前的 ' + currentCount + ' 条记录，继续吗？'
+                : '这份备份里没有记录，只有设置。继续恢复设置吗？';
+            if (!confirm(msg)) {
+                e.target.value = '';
+                toast('已取消');
+                return;
+            }
+
+            // 第三步：真正写入
+            const result = applyBackup(parsed.data);
+            e.target.value = '';
+
             if (!result.ok) {
                 toast(result.message);
-                e.target.value = '';
                 return;
             }
-            const currentCount = api.listRecords().length;
-            const tip = '备份里有 ' + result.count + ' 条记录，恢复后会覆盖当前数据。继续吗？';
-            if (!confirm(tip)) {
-                e.target.value = '';
-                return;
-            }
-            // confirm 之后再真正写入
-            const again = restoreBackup(String(reader.result || ''));
-            if (again.ok) {
-                toast('已恢复 ' + again.count + ' 条记录');
-                applyTheme(api.getProfile().theme);
-                go('home');
-            } else {
-                toast(again.message);
-            }
-            e.target.value = '';
+            applyTheme(api.getProfile().theme);
+            go('home');
+            toast('已恢复 ' + result.count + ' 条记录');
+            refreshCurrentScreen();
         };
         reader.onerror = function () {
             toast('读取文件失败');
