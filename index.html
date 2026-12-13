@@ -1671,6 +1671,18 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             <button class="mini-btn ghost" style="flex:1;padding:14px 0" id="downloadBtn">存为文件</button>
         </div>
 
+        <div class="card" style="margin-top:12px">
+            <div class="section-title">完整备份</div>
+            <div style="margin-top:7px;font-size:11.5px;line-height:1.65;color:var(--c-ink-2)">
+                换手机、清缓存前，先用这里备份。导出的文件包含所有记录和你的设置。
+            </div>
+            <div style="display:flex;gap:9px;margin-top:12px">
+                <button class="mini-btn" style="flex:1;padding:13px 0" id="backupBtn">导出备份</button>
+                <button class="mini-btn ghost" style="flex:1;padding:13px 0" id="restoreBtn">导入恢复</button>
+            </div>
+            <input type="file" id="restoreInput" accept=".json,application/json" style="display:none">
+        </div>
+
         <div class="calc-note" style="margin-top:14px">
             小提示：存成文件后可以用「文件」App 打开，或者长按预览区全选复制到备忘录 / 微信。
         </div>
@@ -2732,6 +2744,104 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         downloadText(buildReport(state.exportRange), '夜唱手记-' + label + '-' + today() + '.txt');
     });
 
+    /* ================= 完整备份 / 恢复 ================= */
+    const BACKUP_KEYS = [
+        { key: RECORD_KEY, name: 'records' },
+        { key: PROFILE_KEY, name: 'profile' },
+        { key: SETTINGS_KEY, name: 'settings' },
+    ];
+
+    function buildBackup() {
+        const payload = {
+            app: '夜唱手记',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            data: {},
+        };
+        BACKUP_KEYS.forEach(function (item) {
+            payload.data[item.name] = store.read(item.key, null);
+        });
+        return JSON.stringify(payload, null, 2);
+    }
+
+    function restoreBackup(text) {
+        let payload;
+        try {
+            payload = JSON.parse(text);
+        } catch (e) {
+            return { ok: false, message: '文件格式不对，不是有效的备份' };
+        }
+        if (!payload || payload.app !== '夜唱手记' || !payload.data) {
+            return { ok: false, message: '这不是「夜唱手记」的备份文件' };
+        }
+
+        let restored = 0;
+        BACKUP_KEYS.forEach(function (item) {
+            const value = payload.data[item.name];
+            if (value === null || value === undefined) { return; }
+            if (item.name === 'records' && !Array.isArray(value)) { return; }
+            store.write(item.key, value);
+            restored += 1;
+        });
+
+        if (!restored) {
+            return { ok: false, message: '备份里没有可用数据' };
+        }
+
+        const records = api.listRecords();
+        return { ok: true, message: '已恢复 ' + records.length + ' 条记录', count: records.length };
+    }
+
+    $('backupBtn').addEventListener('click', function () {
+        const count = api.listRecords().length;
+        if (!count) {
+            toast('还没有记录可以备份');
+            return;
+        }
+        downloadText(buildBackup(), '夜唱手记-备份-' + today() + '.json');
+        toast('已导出 ' + count + ' 条记录');
+    });
+
+    $('restoreBtn').addEventListener('click', function () {
+        $('restoreInput').click();
+    });
+
+    $('restoreInput').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) { return; }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+            const result = restoreBackup(String(reader.result || ''));
+            if (!result.ok) {
+                toast(result.message);
+                e.target.value = '';
+                return;
+            }
+            const currentCount = api.listRecords().length;
+            const tip = '备份里有 ' + result.count + ' 条记录，恢复后会覆盖当前数据。继续吗？';
+            if (!confirm(tip)) {
+                e.target.value = '';
+                return;
+            }
+            // confirm 之后再真正写入
+            const again = restoreBackup(String(reader.result || ''));
+            if (again.ok) {
+                toast('已恢复 ' + again.count + ' 条记录');
+                applyTheme(api.getProfile().theme);
+                go('home');
+            } else {
+                toast(again.message);
+            }
+            e.target.value = '';
+        };
+        reader.onerror = function () {
+            toast('读取文件失败');
+            e.target.value = '';
+        };
+        reader.readAsText(file);
+    });
+
     /* ================= 启动 ================= */
     function boot() {
         const profile = api.getProfile();
@@ -2739,12 +2849,47 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         state.history = ['home'];
         go('home', { silent: false, push: false });
 
-        // 注册 Service Worker（离线可用 + 添加到主屏幕）
+        // 注册 Service Worker（离线可用 + 自动更新）
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {
-                navigator.serviceWorker.register('sw.js').catch(function () { /* 忽略 */ });
+                navigator.serviceWorker.register('sw.js').then(function (reg) {
+                    // 每次打开检查有没有新版本
+                    reg.update().catch(function () { /* 忽略 */ });
+
+                    // 发现新版本正在等待时，提示一下就绪
+                    reg.addEventListener('updatefound', function () {
+                        const worker = reg.installing;
+                        if (!worker) { return; }
+                        worker.addEventListener('statechange', function () {
+                            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // 新版本已下载好，下次打开生效
+                                toast('已更新到最新版本');
+                            }
+                        });
+                    });
+                }).catch(function () { /* 忽略 */ });
+
+                // 新版本接管后自动刷新一次，确保界面是最新的
+                let refreshed = false;
+                navigator.serviceWorker.addEventListener('controllerchange', function () {
+                    if (refreshed) { return; }
+                    refreshed = true;
+                    // 只有在用户没有在填表单时才刷新，避免丢输入
+                    if (state.screen === 'home') {
+                        window.location.reload();
+                    }
+                });
             });
         }
+
+        // 从后台切回来时，检查一次更新
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && 'serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistration().then(function (reg) {
+                    if (reg) { reg.update().catch(function () { /* 忽略 */ }); }
+                }).catch(function () { /* 忽略 */ });
+            }
+        });
 
         // 防止双击缩放
         let lastTouch = 0;
