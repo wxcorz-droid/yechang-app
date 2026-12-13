@@ -11,7 +11,7 @@
  *   这样既能秒开，又能在下一次打开时用上最新代码
  */
 
-const CACHE_NAME = 'yechang-v20261213d';
+const CACHE_NAME = 'yechang-v20261213e';
 
 const ASSETS = [
     './',

@@ -349,6 +349,71 @@ body:not(.tabbar-on) .screen {
 .mini-stats { display: flex; align-items: center; }
 .mini-stat { flex: 1; display: flex; flex-direction: column; }
 .mini-value { font-size: 23px; font-weight: 700; color: #fff; }
+
+/* ===== 本月小费卡片（含眼睛开关） ===== */
+.tip-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 12px 0 0;
+    padding: 15px 18px;
+    border-radius: 20px;
+    background: var(--c-card);
+    border: 1px solid var(--c-card-border);
+    box-shadow: 0 6px 18px var(--c-shadow);
+}
+.tip-card-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+.tip-card-label {
+    font-size: 11.5px;
+    color: var(--c-ink-2);
+    letter-spacing: .4px;
+}
+.tip-card-value {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--c-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    letter-spacing: .5px;
+}
+.tip-card-value.masked {
+    color: var(--c-ink-2);
+    letter-spacing: 3px;
+}
+.tip-card-note {
+    font-size: 10px;
+    color: var(--c-ink-2);
+}
+
+.eye-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--c-soft);
+    color: var(--c-main-deep);
+    flex-shrink: 0;
+    transition: transform .16s ease, background .16s ease;
+}
+.eye-btn:active { transform: scale(.92); }
+.eye-btn svg { display: block; }
+/* 默认（隐藏态）显示闭眼，展开态显示睁眼 */
+.eye-btn .eye-open { display: none; }
+.eye-btn .eye-closed { display: block; }
+.eye-btn.peek .eye-open { display: block; }
+.eye-btn.peek .eye-closed { display: none; }
+.eye-btn.peek {
+    background: var(--c-main);
+    color: #fff;
+}
+html.dark .eye-btn.peek { color: #121716; }
 .mini-label { margin-top: 3px; font-size: 10.5px; color: rgba(255,255,255,.76); }
 .mini-divider { width: 1px; height: 28px; margin: 0 10px; background: rgba(255,255,255,.26); }
 
@@ -1648,8 +1713,8 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                         </div>
                         <div class="mini-divider"></div>
                         <div class="mini-stat">
-                            <span class="mini-value" id="msTips">0</span>
-                            <span class="mini-label">本月小费</span>
+                            <span class="mini-value" id="msCommission">0</span>
+                            <span class="mini-label">本月提成</span>
                         </div>
                     </div>
                 </div>
@@ -1659,6 +1724,28 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
                 </div>
             </div>
             <div class="main-card-ring"></div>
+        </div>
+
+        <!-- 本月小费（独立卡片 + 眼睛开关） -->
+        <div class="tip-card rise rise-2">
+            <div class="tip-card-left">
+                <span class="tip-card-label">本月小费</span>
+                <span class="tip-card-value" id="homeTipValue">¥0</span>
+                <span class="tip-card-note" id="homeTipNote">不计入业绩</span>
+            </div>
+            <button class="eye-btn" id="homeTipEye" type="button" aria-label="显示或隐藏小费">
+                <svg class="eye-open" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z"/>
+                    <circle cx="12" cy="12" r="3.2"/>
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 2l20 20"/>
+                    <path d="M6.7 6.7C3.6 8.6 1.5 12 1.5 12S5 18.5 12 18.5c1.9 0 3.5-.5 4.9-1.2"/>
+                    <path d="M9.9 5.8C10.6 5.6 11.3 5.5 12 5.5c7 0 10.5 6.5 10.5 6.5s-1 1.9-2.8 3.6"/>
+                </svg>
+            </button>
         </div>
 
         <div class="card progress-card rise rise-2" data-go="trend">
@@ -2323,7 +2410,9 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         exportRange: 'all',
         actionsDraft: [],
         history: [],
-        tipPeek: false,      // 临时显示小费（点「显示」按钮）
+        tipPeek: false,      // 记录页临时显示小费（点「显示」按钮）
+        // 首页小费卡片的眼睛：默认闭眼（隐藏）
+        homeTipVisible: false,
     };
 
     const $ = function (id) { return document.getElementById(id); };
@@ -2448,6 +2537,32 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
         return streak;
     }
 
+    // 首页「本月小费」卡片：眼睛控制显示/隐藏
+    function renderHomeTip(month, settings) {
+        const valueEl = $('homeTipValue');
+        const eyeBtn = $('homeTipEye');
+
+        if (state.homeTipVisible) {
+            valueEl.textContent = '¥' + money(month.tips);
+            valueEl.classList.remove('masked');
+            eyeBtn.classList.add('peek');
+        } else {
+            valueEl.textContent = '****';
+            valueEl.classList.add('masked');
+            eyeBtn.classList.remove('peek');
+        }
+
+        // 说明文字跟着设置走
+        const note = $('homeTipNote');
+        if (month.tips <= 0) {
+            note.textContent = '这个月还没有小费';
+        } else if (settings.tipInIncome) {
+            note.textContent = '不计业绩 · 计入到手';
+        } else {
+            note.textContent = '不计业绩 · 不计入到手';
+        }
+    }
+
     function renderHome() {
         const profile = api.getProfile();
         const settings = api.getSettings();
@@ -2483,8 +2598,10 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
             }
         });
         $('msFlowers').textContent = giftCount;
-        // 隐藏小费时首页也打码
-        $('msTips').textContent = settings.hideTip ? '•••' : month.tips;
+        $('msCommission').textContent = '¥' + money(month.commission);
+
+        // 本月小费卡片：眼睛控制是否显示
+        renderHomeTip(month, settings);
 
         $('progMonth').textContent = date.slice(0, 4) + ' 年 ' + date.slice(5, 7) + ' 月';
         $('progAmount').textContent = '¥' + money(month.revenue);
@@ -3602,6 +3719,17 @@ html.no-anim .cheer-fruit-wrap { animation: none !important; }
 
     $('mainCard').addEventListener('click', function () {
         openRecord(today());
+    });
+
+    // 首页小费眼睛：闭眼显示 ****，睁眼显示真实数字
+    $('homeTipEye').addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.homeTipVisible = !state.homeTipVisible;
+        buzz(8);
+        renderHomeTip(
+            monthSummary(api.listRecords(), monthOf(today()), api.getProfile(), api.getSettings()),
+            api.getSettings()
+        );
     });
 
     $('treeCtaBtn').addEventListener('click', function () {
